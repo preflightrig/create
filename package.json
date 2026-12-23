@@ -28,8 +28,12 @@
   "author": "Gala Calero (https://galacalero.com)",
   "license": "MIT",
   "homepage": "https://galacalero.com/preflightrig/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/preflightrig/create.git"
+  },
   "bugs": {
-    "url": "https://github.com/preflightrig/cli/issues"
+    "url": "https://github.com/preflightrig/create/issues"
   },
   "publishConfig": {
     "access": "public"
