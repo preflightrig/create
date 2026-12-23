@@ -1,0 +1,41 @@
+{
+  "name": "create-preflightrig",
+  "version": "0.1.0",
+  "description": "Gives a repository a short AGENTS.md with commands that really exist, and a spec template. Shows each file and asks before writing it.",
+  "type": "module",
+  "bin": {
+    "create-preflightrig": "bin/create-preflightrig.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "agents-md",
+    "ai-agents",
+    "claude-code",
+    "cursor",
+    "copilot",
+    "specs",
+    "create"
+  ],
+  "author": "Gala Calero (https://galacalero.com)",
+  "license": "MIT",
+  "homepage": "https://galacalero.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/preflightrig/create.git"
+  },
+  "bugs": {
+    "url": "https://github.com/preflightrig/create/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
