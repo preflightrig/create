@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 owner: "@gala1234"
 date: 2026-12-23
 approved: "@gala1234 2026-12-23"
@@ -24,7 +24,7 @@ approved: "@gala1234 2026-12-23"
 - [x] It never overwrites a file, never writes outside the folder (not even through a symlink), and does nothing if the repository already has instructions for any agent. Proof: `test/create.test.js`
 - [x] No text from the repository ends up in what it writes, apart from its own fixed names for scripts and folders. Proof: `test/create.test.js`
 - [x] No dependencies, no network and no subprocesses. Proof: `test/create.test.js`
-- [ ] `preflightrig check` finds no broken path or command in what it writes.
+- [x] `preflightrig check` finds no broken path or command in what it writes. Tried by hand on 2026-12-23: copies of six public repositories, and 0.1.0 installed from npm. No automated test yet.
 
 ## Out of scope
 
