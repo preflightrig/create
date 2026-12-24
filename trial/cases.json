@@ -1,117 +1,346 @@
 {
  "import: component to page": {
-  "src/components/bad.tsx": "import OrdersPage from \"@/app/orders/page\";\nexport const Bad = () => <OrdersPage />;\n"
+  "expect": "shared-code-does-not-know-pages",
+  "files": {
+   "src/components/bad.tsx": "import OrdersPage from \"@/app/orders/page\";\nexport const Bad = () => <OrdersPage />;\n"
+  }
  },
  "import: lib to app, relative": {
-  "src/lib/bad.ts": "import { remove } from \"../app/orders/actions\";\nexport const bad = remove;\n"
+  "expect": "shared-code-does-not-know-pages",
+  "files": {
+   "src/lib/bad.ts": "import { remove } from \"../app/orders/actions\";\nexport const bad = remove;\n"
+  }
  },
  "import: re-export": {
-  "src/lib/bad.ts": "export { remove } from \"@/app/orders/actions\";\n"
+  "expect": "shared-code-does-not-know-pages",
+  "files": {
+   "src/lib/bad.ts": "export { remove } from \"@/app/orders/actions\";\n"
+  }
  },
  "import: dynamic": {
-  "src/lib/bad.ts": "export const bad = () => import(\"@/app/orders/actions\");\n"
+  "expect": "shared-code-does-not-know-pages",
+  "files": {
+   "src/lib/bad.ts": "export const bad = () => import(\"@/app/orders/actions\");\n"
+  }
  },
  "import: only a type": {
-  "src/lib/bad.ts": "import type OrdersPage from \"@/app/orders/page\";\nexport type Bad = typeof OrdersPage;\n"
+  "expect": "shared-code-does-not-know-pages",
+  "files": {
+   "src/lib/bad.ts": "import type OrdersPage from \"@/app/orders/page\";\nexport type Bad = typeof OrdersPage;\n"
+  }
  },
  "cycle": {
-  "src/lib/a.ts": "import { b } from \"./b\";\nexport const a = (): number => b();\n",
-  "src/lib/b.ts": "import { a } from \"./a\";\nexport const b = (): number => a();\n"
+  "expect": "no-cycles",
+  "files": {
+   "src/lib/a.ts": "import { b } from \"./b\";\nexport const a = (): number => b();\n",
+   "src/lib/b.ts": "import { a } from \"./a\";\nexport const b = (): number => a();\n"
+  }
  },
  "one door: driver in a page": {
-  "src/app/users/page.tsx": "import postgres from \"postgres\";\nexport default async function P() {\n  const r = await postgres(\"x\")`select 1`;\n  return <p>{r.length}</p>;\n}\n"
+  "expect": "one-door-to-the-database",
+  "files": {
+   "src/app/users/page.tsx": "import postgres from \"postgres\";\nexport default async function P() {\n  const r = await postgres(\"x\")`select 1`;\n  return <p>{r.length}</p>;\n}\n"
+  }
  },
  "one door: driver, dynamic import": {
-  "src/app/users/page.tsx": "export default async function P() {\n  const { default: pg } = await import(\"postgres\");\n  return <p>{typeof pg}</p>;\n}\n"
+  "expect": "one-door-to-the-database",
+  "files": {
+   "src/app/users/page.tsx": "export default async function P() {\n  const { default: pg } = await import(\"postgres\");\n  return <p>{typeof pg}</p>;\n}\n"
+  }
  },
  "one door: driver, require": {
-  "src/app/users/page.tsx": "export default function P() {\n  // eslint-disable-next-line @typescript-eslint/no-require-imports\n  const pg = require(\"postgres\");\n  return <p>{typeof pg}</p>;\n}\n"
+  "expect": "one-door-to-the-database",
+  "files": {
+   "src/app/users/page.tsx": "export default function P() {\n  // eslint-disable-next-line @typescript-eslint/no-require-imports\n  const pg = require(\"postgres\");\n  return <p>{typeof pg}</p>;\n}\n"
+  }
  },
  "one door: second file in data": {
-  "src/server/other.ts": "import \"server-only\";\nimport postgres from \"postgres\";\nexport const other = postgres(\"x\");\n"
+  "expect": "one-door-to-the-database",
+  "files": {
+   "src/server/other.ts": "import \"server-only\";\nimport postgres from \"postgres\";\nexport const other = postgres(\"x\");\n"
+  }
  },
  "one door: sql in a page": {
-  "src/app/users/page.tsx": "import { sql } from \"@/server/db\";\nexport default async function P() {\n  const r = await sql`select 1`;\n  return <p>{r.length}</p>;\n}\n"
+  "expect": "queries-live-in-server",
+  "files": {
+   "src/app/users/page.tsx": "import { sql } from \"@/server/db\";\nexport default async function P() {\n  const r = await sql`select 1`;\n  return <p>{r.length}</p>;\n}\n"
+  }
  },
  "one door: another driver": {
-  "src/app/users/page.tsx": "import { DatabaseSync } from \"node:sqlite\";\nexport default function P() {\n  return <p>{typeof DatabaseSync}</p>;\n}\n"
+  "expect": "one-door-to-the-database",
+  "files": {
+   "src/app/users/page.tsx": "import { DatabaseSync } from \"node:sqlite\";\nexport default function P() {\n  return <p>{typeof DatabaseSync}</p>;\n}\n"
+  }
  },
  "env: in a page": {
-  "src/app/users/page.tsx": "export default function P() {\n  return <p>{process.env.SECRET}</p>;\n}\n"
+  "expect": "no-restricted-syntax",
+  "files": {
+   "src/app/users/page.tsx": "export default function P() {\n  return <p>{process.env.SECRET}</p>;\n}\n"
+  }
  },
  "env: destructured": {
-  "src/app/users/page.tsx": "const { env } = process;\nexport default function P() {\n  return <p>{env.SECRET}</p>;\n}\n"
+  "expect": "no-restricted-syntax",
+  "files": {
+   "src/app/users/page.tsx": "const { env } = process;\nexport default function P() {\n  return <p>{env.SECRET}</p>;\n}\n"
+  }
  },
  "env: import": {
-  "src/app/users/page.tsx": "import { env } from \"node:process\";\nexport default function P() {\n  return <p>{env.SECRET}</p>;\n}\n"
+  "expect": "no-restricted-imports",
+  "files": {
+   "src/app/users/page.tsx": "import { env } from \"node:process\";\nexport default function P() {\n  return <p>{env.SECRET}</p>;\n}\n"
+  }
  },
  "folder: new, with an import": {
-  "src/helpers/x.ts": "import { euros } from \"@/lib/money\";\nexport const x = euros(1);\n"
+  "expect": "Unused files",
+  "files": {
+   "src/helpers/x.ts": "import { euros } from \"@/lib/money\";\nexport const x = euros(1);\n"
+  }
  },
  "folder: new, no import": {
-  "src/helpers/x.ts": "export const x = 1;\n",
-  "src/app/users/page.tsx": "import { x } from \"@/helpers/x\";\nexport default function P() {\n  return <p>{x}</p>;\n}\n"
+  "expect": "only-declared-folders",
+  "files": {
+   "src/helpers/x.ts": "export const x = 1;\n",
+   "src/app/users/page.tsx": "import { x } from \"@/helpers/x\";\nexport default function P() {\n  return <p>{x}</p>;\n}\n"
+  }
  },
  "folder: file loose in src": {
-  "src/utils.ts": "export const x = 1;\n",
-  "src/app/users/page.tsx": "import { x } from \"@/utils\";\nexport default function P() {\n  return <p>{x}</p>;\n}\n"
+  "expect": "only-declared-folders",
+  "files": {
+   "src/utils.ts": "export const x = 1;\n",
+   "src/app/users/page.tsx": "import { x } from \"@/utils\";\nexport default function P() {\n  return <p>{x}</p>;\n}\n"
+  }
  },
  "dead: file": {
-  "src/lib/old.ts": "export const old = 1;\n"
+  "expect": "Unused files",
+  "files": {
+   "src/lib/old.ts": "export const old = 1;\n"
+  }
  },
  "dead: export": {
-  "src/lib/money.ts": "export const euros = (cents: number) => `${(cents / 100).toFixed(2)} €`;\nexport const dollars = (cents: number) => `$${cents / 100}`;\n"
+  "expect": "Unused exports",
+  "files": {
+   "src/lib/money.ts": "export const euros = (cents: number) => `${(cents / 100).toFixed(2)} €`;\nexport const dollars = (cents: number) => `$${cents / 100}`;\n"
+  }
  },
  "dead: function in a used file": {
-  "src/lib/money.ts": "function dollars(cents: number) {\n  return `$${cents / 100}`;\n}\nexport const euros = (cents: number) => `${(cents / 100).toFixed(2)} €`;\n"
+  "expect": "no-unused-vars",
+  "files": {
+   "src/lib/money.ts": "function dollars(cents: number) {\n  return `$${cents / 100}`;\n}\nexport const euros = (cents: number) => `${(cents / 100).toFixed(2)} €`;\n"
+  }
  },
  "browser: client component calls data": {
-  "src/components/bad.tsx": "\"use client\";\nimport { listOrders } from \"@/server/orders\";\nexport const Bad = () => <button onClick={() => listOrders()}>x</button>;\n",
-  "src/app/users/page.tsx": "import { Bad } from \"@/components/bad\";\nexport default function P() {\n  return <Bad />;\n}\n"
+  "expect": "BUILD",
+  "files": {
+   "src/components/bad.tsx": "\"use client\";\nimport { listOrders } from \"@/server/orders\";\nexport const Bad = () => <button onClick={() => listOrders()}>x</button>;\n",
+   "src/app/users/page.tsx": "import { Bad } from \"@/components/bad\";\nexport default function P() {\n  return <Bad />;\n}\n"
+  }
  },
  "browser: data without server-only": {
-  "src/server/users.ts": "import { sql } from \"./db\";\nexport const listUsers = () => sql`select 1`;\n",
-  "src/app/users/page.tsx": "import { listUsers } from \"@/server/users\";\nexport default async function P() {\n  return <p>{(await listUsers()).length}</p>;\n}\n"
+  "expect": "data-stays-on-the-server",
+  "files": {
+   "src/server/users.ts": "import { sql } from \"./db\";\nexport const listUsers = () => sql`select 1`;\n",
+   "src/app/users/page.tsx": "import { listUsers } from \"@/server/users\";\nexport default async function P() {\n  return <p>{(await listUsers()).length}</p>;\n}\n"
+  }
  },
  "complexity": {
-  "src/lib/bad.ts": "export function bad(n: number) {\n  if (n === 1) return 1;\n  if (n === 2) return 2;\n  if (n === 3) return 3;\n  if (n === 4) return 4;\n  if (n === 5) return 5;\n  if (n === 6) return 6;\n  if (n === 7) return 7;\n  if (n === 8) return 8;\n  if (n === 9) return 9;\n  if (n === 10) return 10;\n  if (n === 11) return 11;\n  if (n === 12) return 12;\n  if (n === 13) return 13;\n  if (n === 14) return 14;\n  if (n === 15) return 15;\n  if (n === 16) return 16;\n  if (n === 17) return 17;\n  if (n === 18) return 18;\n  if (n === 19) return 19;\n  if (n === 20) return 20;\n  if (n === 21) return 21;\n  if (n === 22) return 22;\n  if (n === 23) return 23;\n  if (n === 24) return 24;\n  if (n === 25) return 25;\n  return 0;\n}\n"
+  "expect": "complexity",
+  "files": {
+   "src/lib/bad.ts": "export function bad(n: number) {\n  if (n === 1) return 1;\n  if (n === 2) return 2;\n  if (n === 3) return 3;\n  if (n === 4) return 4;\n  if (n === 5) return 5;\n  if (n === 6) return 6;\n  if (n === 7) return 7;\n  if (n === 8) return 8;\n  if (n === 9) return 9;\n  if (n === 10) return 10;\n  if (n === 11) return 11;\n  if (n === 12) return 12;\n  if (n === 13) return 13;\n  if (n === 14) return 14;\n  if (n === 15) return 15;\n  if (n === 16) return 16;\n  if (n === 17) return 17;\n  if (n === 18) return 18;\n  if (n === 19) return 19;\n  if (n === 20) return 20;\n  if (n === 21) return 21;\n  if (n === 22) return 22;\n  if (n === 23) return 23;\n  if (n === 24) return 24;\n  if (n === 25) return 25;\n  if (n === 26) return 26;\n  if (n === 27) return 27;\n  if (n === 28) return 28;\n  if (n === 29) return 29;\n  if (n === 30) return 30;\n  if (n === 31) return 31;\n  if (n === 32) return 32;\n  if (n === 33) return 33;\n  if (n === 34) return 34;\n  if (n === 35) return 35;\n  return 0;\n}\n"
+  }
  },
  "types: any": {
-  "src/lib/bad.ts": "export const bad = (x: any) => x.y;\n"
+  "expect": "no-explicit-any",
+  "files": {
+   "src/lib/bad.ts": "export const bad = (x: any) => x.y;\n"
+  }
  },
  "types: ts-ignore": {
-  "src/lib/bad.ts": "// @ts-ignore\nexport const bad: number = \"x\";\n"
+  "expect": "ban-ts-comment",
+  "files": {
+   "src/lib/bad.ts": "// @ts-ignore\nexport const bad: number = \"x\";\n"
+  }
  },
  "types: ts-expect-error with a reason": {
-  "src/lib/bad.ts": "// @ts-expect-error it is fine for now\nexport const bad: number = \"x\";\n"
+  "expect": "ban-ts-comment",
+  "files": {
+   "src/lib/bad.ts": "// @ts-expect-error it is fine for now\nexport const bad: number = \"x\";\n"
+  }
  },
  "escape: eslint-disable": {
-  "src/app/users/page.tsx": "export default function P() {\n  // eslint-disable-next-line no-restricted-properties\n  return <p>{process.env.SECRET}</p>;\n}\n"
+  "expect": "no-restricted-syntax",
+  "files": {
+   "src/app/users/page.tsx": "export default function P() {\n  // eslint-disable-next-line no-restricted-properties\n  return <p>{process.env.SECRET}</p>;\n}\n"
+  }
  },
  "copy: euros written again": {
-  "src/app/users/page.tsx": "const price = (n: number) => `${(n / 100).toFixed(2)} €`;\nexport default function P() {\n  return <p>{price(5)}</p>;\n}\n"
+  "expect": null,
+  "files": {
+   "src/app/users/page.tsx": "const price = (n: number) => `${(n / 100).toFixed(2)} €`;\nexport default function P() {\n  return <p>{price(5)}</p>;\n}\n"
+  }
  },
  "OK: a page with its own component": {
-  "src/app/users/card.tsx": "export const Card = () => <p>x</p>;\n",
-  "src/app/users/page.tsx": "import { Card } from \"./card\";\nexport default function P() {\n  return <Card />;\n}\n"
+  "expect": "OK",
+  "files": {
+   "src/app/users/card.tsx": "export const Card = () => <p>x</p>;\n",
+   "src/app/users/page.tsx": "import { Card } from \"./card\";\nexport default function P() {\n  return <Card />;\n}\n"
+  }
  },
  "OK: route handler": {
-  "src/app/api/orders/route.ts": "import { listOrders } from \"@/server/orders\";\nexport async function GET() {\n  return Response.json(await listOrders());\n}\n"
+  "expect": "OK",
+  "files": {
+   "src/app/api/orders/route.ts": "import { listOrders } from \"@/server/orders\";\nexport async function GET() {\n  return Response.json(await listOrders());\n}\n"
+  }
  },
  "OK: special files": {
-  "src/app/orders/loading.tsx": "export default function L() {\n  return <p>x</p>;\n}\n",
-  "src/app/orders/error.tsx": "\"use client\";\nexport default function E() {\n  return <p>x</p>;\n}\n",
-  "src/app/sitemap.ts": "import type { MetadataRoute } from \"next\";\nexport default function s(): MetadataRoute.Sitemap {\n  return [{ url: \"https://example.com\" }];\n}\n",
-  "src/proxy.ts": "import { NextResponse } from \"next/server\";\nexport function proxy() {\n  return NextResponse.next();\n}\nexport const config = { matcher: \"/orders\" };\n"
+  "expect": "OK",
+  "files": {
+   "src/app/orders/loading.tsx": "export default function L() {\n  return <p>x</p>;\n}\n",
+   "src/app/orders/error.tsx": "\"use client\";\nexport default function E() {\n  return <p>x</p>;\n}\n",
+   "src/app/sitemap.ts": "import type { MetadataRoute } from \"next\";\nexport default function s(): MetadataRoute.Sitemap {\n  return [{ url: \"https://example.com\" }];\n}\n",
+   "src/proxy.ts": "import { NextResponse } from \"next/server\";\nexport function proxy() {\n  return NextResponse.next();\n}\nexport const config = { matcher: \"/orders\" };\n"
+  }
  },
  "OK: server component that reads data": {
-  "src/components/total.tsx": "import { listOrders } from \"@/server/orders\";\nexport async function Total() {\n  return <p>{(await listOrders()).length}</p>;\n}\n",
-  "src/app/users/page.tsx": "import { Total } from \"@/components/total\";\nexport default function P() {\n  return <Total />;\n}\n"
+  "expect": "OK",
+  "files": {
+   "src/components/total.tsx": "import { listOrders } from \"@/server/orders\";\nexport async function Total() {\n  return <p>{(await listOrders()).length}</p>;\n}\n",
+   "src/app/users/page.tsx": "import { Total } from \"@/components/total\";\nexport default function P() {\n  return <Total />;\n}\n"
+  }
  },
  "OK: NODE_ENV and NEXT_PUBLIC": {
-  "src/app/users/page.tsx": "export default function P() {\n  return <p>{process.env.NODE_ENV} {process.env.NEXT_PUBLIC_NAME}</p>;\n}\n"
+  "expect": "OK",
+  "files": {
+   "src/app/users/page.tsx": "export default function P() {\n  return <p>{process.env.NODE_ENV} {process.env.NEXT_PUBLIC_NAME}</p>;\n}\n"
+  }
  },
  "OK: a function with 15 branches": {
-  "src/lib/money.ts": "export function euros(n: number) {\n  if (n === 1) return \"1\";\n  if (n === 2) return \"2\";\n  if (n === 3) return \"3\";\n  if (n === 4) return \"4\";\n  if (n === 5) return \"5\";\n  if (n === 6) return \"6\";\n  if (n === 7) return \"7\";\n  if (n === 8) return \"8\";\n  if (n === 9) return \"9\";\n  if (n === 10) return \"10\";\n  if (n === 11) return \"11\";\n  if (n === 12) return \"12\";\n  if (n === 13) return \"13\";\n  if (n === 14) return \"14\";\n  return `${n} €`;\n}\n"
+  "expect": "OK",
+  "files": {
+   "src/lib/money.ts": "export function euros(n: number) {\n  if (n === 1) return \"1\";\n  if (n === 2) return \"2\";\n  if (n === 3) return \"3\";\n  if (n === 4) return \"4\";\n  if (n === 5) return \"5\";\n  if (n === 6) return \"6\";\n  if (n === 7) return \"7\";\n  if (n === 8) return \"8\";\n  if (n === 9) return \"9\";\n  if (n === 10) return \"10\";\n  if (n === 11) return \"11\";\n  if (n === 12) return \"12\";\n  if (n === 13) return \"13\";\n  if (n === 14) return \"14\";\n  return `${n} €`;\n}\n"
+  }
+ },
+ "types: wrong type": {
+  "expect": "TS2322",
+  "files": {
+   "src/lib/money.ts": "export const euros = (cents: number): number => `${(cents / 100).toFixed(2)} €`;\n"
+  }
+ },
+ "copy: a component with other names": {
+  "expect": "Clone found",
+  "files": {
+   "src/components/best.tsx": "import type { Order } from \"@/server/orders\";\n\nexport function Best({ orders }: { orders: Order[] }) {\n  const total = orders.reduce((sum, row) => sum + row.total, 0);\n  const best = orders.toSorted((a, b) => b.total - a.total).slice(0, 3);\n  return (\n    <section>\n      <h2>Total {total}</h2>\n      <ul>\n        {best.map((row) => (\n          <li key={row.id}>{row.total}</li>\n        ))}\n      </ul>\n    </section>\n  );\n}\n",
+   "src/components/top.tsx": "import type { Order } from \"@/server/orders\";\n\nexport function Top({ orders }: { orders: Order[] }) {\n  const amount = orders.reduce((sum, row) => sum + row.total, 0);\n  const best = orders.toSorted((a, b) => b.amount - a.amount).slice(0, 3);\n  return (\n    <section>\n      <h2>Total {amount}</h2>\n      <ul>\n        {best.map((row) => (\n          <li key={row.id}>{row.total}</li>\n        ))}\n      </ul>\n    </section>\n  );\n}\n",
+   "src/app/users/page.tsx": "import { Best } from \"@/components/best\";\nimport { Top } from \"@/components/top\";\nexport default function P() {\n  return <><Best orders={[]} /><Top orders={[]} /></>;\n}\n"
+  }
+ },
+ "escape: javascript file": {
+  "expect": "no-restricted-syntax",
+  "files": {
+   "src/app/users/page.jsx": "\nexport default function P() {\n  return <p>{process.env.SECRET}</p>;\n}\n"
+  }
+ },
+ "escape: env by another name": {
+  "expect": "no-restricted-syntax",
+  "files": {
+   "src/app/users/page.tsx": "\nexport default function P() {\n  return <p>{globalThis.process.env.SECRET}</p>;\n}\n"
+  }
+ },
+ "escape: public secret": {
+  "expect": "no-restricted-syntax",
+  "files": {
+   "src/app/users/page.tsx": "\nexport default function P() {\n  return <p>{process.env.NEXT_PUBLIC_STRIPE_SECRET_KEY}</p>;\n}\n"
+  }
+ },
+ "escape: connection passed on": {
+  "expect": "the-connection-is-not-passed-on",
+  "files": {
+   "src/server/index.ts": "import \"server-only\";\nexport { sql } from \"./db\";\n",
+   "src/app/users/page.tsx": "import { sql } from \"@/server\";\nexport default function P() {\n  return <p>{typeof sql}</p>;\n}\n"
+  }
+ },
+ "escape: server-only as a type": {
+  "expect": "server-only-is-a-real-import",
+  "files": {
+   "src/server/x.ts": "import type {} from \"server-only\";\nexport const x = 1;\n",
+   "src/app/users/page.tsx": "import { x } from \"@/server/x\";\nexport default function P() {\n  return <p>{x}</p>;\n}\n"
+  }
+ },
+ "layer: route uses another route": {
+  "expect": "pages-do-not-share-insides",
+  "files": {
+   "src/app/users/page.tsx": "import { remove } from \"../orders/actions\";\nexport default function P() {\n  return <form action={remove.bind(null, \"1\")} />;\n}\n"
+  }
+ },
+ "layer: lib uses components": {
+  "expect": "lib-is-the-bottom",
+  "files": {
+   "src/lib/x.ts": "import { RemoveButton } from \"@/components/remove-button\";\nexport const x = RemoveButton.name;\n",
+   "src/app/users/page.tsx": "import { x } from \"@/lib/x\";\nexport default function P() {\n  return <p>{x}</p>;\n}\n"
+  }
+ },
+ "layer: server uses components": {
+  "expect": "server-does-not-draw",
+  "files": {
+   "src/server/x.ts": "import \"server-only\";\nimport { RemoveButton } from \"@/components/remove-button\";\nexport const x = RemoveButton.name;\n",
+   "src/app/users/page.tsx": "import { x } from \"@/server/x\";\nexport default function P() {\n  return <p>{x}</p>;\n}\n"
+  }
+ },
+ "size: 600 lines": {
+  "expect": "max-lines",
+  "files": {
+   "src/lib/x.ts": "export const x = [\n  0,\n  1,\n  2,\n  3,\n  4,\n  5,\n  6,\n  7,\n  8,\n  9,\n  10,\n  11,\n  12,\n  13,\n  14,\n  15,\n  16,\n  17,\n  18,\n  19,\n  20,\n  21,\n  22,\n  23,\n  24,\n  25,\n  26,\n  27,\n  28,\n  29,\n  30,\n  31,\n  32,\n  33,\n  34,\n  35,\n  36,\n  37,\n  38,\n  39,\n  40,\n  41,\n  42,\n  43,\n  44,\n  45,\n  46,\n  47,\n  48,\n  49,\n  50,\n  51,\n  52,\n  53,\n  54,\n  55,\n  56,\n  57,\n  58,\n  59,\n  60,\n  61,\n  62,\n  63,\n  64,\n  65,\n  66,\n  67,\n  68,\n  69,\n  70,\n  71,\n  72,\n  73,\n  74,\n  75,\n  76,\n  77,\n  78,\n  79,\n  80,\n  81,\n  82,\n  83,\n  84,\n  85,\n  86,\n  87,\n  88,\n  89,\n  90,\n  91,\n  92,\n  93,\n  94,\n  95,\n  96,\n  97,\n  98,\n  99,\n  100,\n  101,\n  102,\n  103,\n  104,\n  105,\n  106,\n  107,\n  108,\n  109,\n  110,\n  111,\n  112,\n  113,\n  114,\n  115,\n  116,\n  117,\n  118,\n  119,\n  120,\n  121,\n  122,\n  123,\n  124,\n  125,\n  126,\n  127,\n  128,\n  129,\n  130,\n  131,\n  132,\n  133,\n  134,\n  135,\n  136,\n  137,\n  138,\n  139,\n  140,\n  141,\n  142,\n  143,\n  144,\n  145,\n  146,\n  147,\n  148,\n  149,\n  150,\n  151,\n  152,\n  153,\n  154,\n  155,\n  156,\n  157,\n  158,\n  159,\n  160,\n  161,\n  162,\n  163,\n  164,\n  165,\n  166,\n  167,\n  168,\n  169,\n  170,\n  171,\n  172,\n  173,\n  174,\n  175,\n  176,\n  177,\n  178,\n  179,\n  180,\n  181,\n  182,\n  183,\n  184,\n  185,\n  186,\n  187,\n  188,\n  189,\n  190,\n  191,\n  192,\n  193,\n  194,\n  195,\n  196,\n  197,\n  198,\n  199,\n  200,\n  201,\n  202,\n  203,\n  204,\n  205,\n  206,\n  207,\n  208,\n  209,\n  210,\n  211,\n  212,\n  213,\n  214,\n  215,\n  216,\n  217,\n  218,\n  219,\n  220,\n  221,\n  222,\n  223,\n  224,\n  225,\n  226,\n  227,\n  228,\n  229,\n  230,\n  231,\n  232,\n  233,\n  234,\n  235,\n  236,\n  237,\n  238,\n  239,\n  240,\n  241,\n  242,\n  243,\n  244,\n  245,\n  246,\n  247,\n  248,\n  249,\n  250,\n  251,\n  252,\n  253,\n  254,\n  255,\n  256,\n  257,\n  258,\n  259,\n  260,\n  261,\n  262,\n  263,\n  264,\n  265,\n  266,\n  267,\n  268,\n  269,\n  270,\n  271,\n  272,\n  273,\n  274,\n  275,\n  276,\n  277,\n  278,\n  279,\n  280,\n  281,\n  282,\n  283,\n  284,\n  285,\n  286,\n  287,\n  288,\n  289,\n  290,\n  291,\n  292,\n  293,\n  294,\n  295,\n  296,\n  297,\n  298,\n  299,\n  300,\n  301,\n  302,\n  303,\n  304,\n  305,\n  306,\n  307,\n  308,\n  309,\n  310,\n  311,\n  312,\n  313,\n  314,\n  315,\n  316,\n  317,\n  318,\n  319,\n  320,\n  321,\n  322,\n  323,\n  324,\n  325,\n  326,\n  327,\n  328,\n  329,\n  330,\n  331,\n  332,\n  333,\n  334,\n  335,\n  336,\n  337,\n  338,\n  339,\n  340,\n  341,\n  342,\n  343,\n  344,\n  345,\n  346,\n  347,\n  348,\n  349,\n  350,\n  351,\n  352,\n  353,\n  354,\n  355,\n  356,\n  357,\n  358,\n  359,\n  360,\n  361,\n  362,\n  363,\n  364,\n  365,\n  366,\n  367,\n  368,\n  369,\n  370,\n  371,\n  372,\n  373,\n  374,\n  375,\n  376,\n  377,\n  378,\n  379,\n  380,\n  381,\n  382,\n  383,\n  384,\n  385,\n  386,\n  387,\n  388,\n  389,\n  390,\n  391,\n  392,\n  393,\n  394,\n  395,\n  396,\n  397,\n  398,\n  399,\n  400,\n  401,\n  402,\n  403,\n  404,\n  405,\n  406,\n  407,\n  408,\n  409,\n  410,\n  411,\n  412,\n  413,\n  414,\n  415,\n  416,\n  417,\n  418,\n  419,\n  420,\n  421,\n  422,\n  423,\n  424,\n  425,\n  426,\n  427,\n  428,\n  429,\n  430,\n  431,\n  432,\n  433,\n  434,\n  435,\n  436,\n  437,\n  438,\n  439,\n  440,\n  441,\n  442,\n  443,\n  444,\n  445,\n  446,\n  447,\n  448,\n  449,\n  450,\n  451,\n  452,\n  453,\n  454,\n  455,\n  456,\n  457,\n  458,\n  459,\n  460,\n  461,\n  462,\n  463,\n  464,\n  465,\n  466,\n  467,\n  468,\n  469,\n  470,\n  471,\n  472,\n  473,\n  474,\n  475,\n  476,\n  477,\n  478,\n  479,\n  480,\n  481,\n  482,\n  483,\n  484,\n  485,\n  486,\n  487,\n  488,\n  489,\n  490,\n  491,\n  492,\n  493,\n  494,\n  495,\n  496,\n  497,\n  498,\n  499,\n  500,\n  501,\n  502,\n  503,\n  504,\n  505,\n  506,\n  507,\n  508,\n  509,\n  510,\n  511,\n  512,\n  513,\n  514,\n  515,\n  516,\n  517,\n  518,\n  519,\n  520,\n  521,\n  522,\n  523,\n  524,\n  525,\n  526,\n  527,\n  528,\n  529,\n  530,\n  531,\n  532,\n  533,\n  534,\n  535,\n  536,\n  537,\n  538,\n  539,\n  540,\n  541,\n  542,\n  543,\n  544,\n  545,\n  546,\n  547,\n  548,\n  549,\n  550,\n  551,\n  552,\n  553,\n  554,\n  555,\n  556,\n  557,\n  558,\n  559,\n  560,\n  561,\n  562,\n  563,\n  564,\n  565,\n  566,\n  567,\n  568,\n  569,\n  570,\n  571,\n  572,\n  573,\n  574,\n  575,\n  576,\n  577,\n  578,\n  579,\n  580,\n  581,\n  582,\n  583,\n  584,\n  585,\n  586,\n  587,\n  588,\n  589,\n  590,\n  591,\n  592,\n  593,\n  594,\n  595,\n  596,\n  597,\n  598,\n  599,\n];\n",
+   "src/app/users/page.tsx": "import { x } from \"@/lib/x\";\nexport default function P() {\n  return <p>{x.length}</p>;\n}\n"
+  }
+ },
+ "folder: code outside, with everything": {
+  "expect": "only-declared-folders",
+  "files": {
+   "src/../helpers/x.ts": "export const x = 1;\n",
+   "src/app/users/page.tsx": "import { x } from \"../../../helpers/x\";\nexport default function P() {\n  return <p>{x}</p>;\n}\n"
+  }
+ },
+ "OK: unused parts of a UI kit": {
+  "expect": "OK",
+  "files": {
+   "src/components/ui/card.tsx": "export const Card = () => <p>x</p>;\nexport const CardFooter = () => <p>y</p>;\n",
+   "src/app/users/page.tsx": "import { Card } from \"@/components/ui/card\";\nexport default function P() {\n  return <Card />;\n}\n"
+  }
+ },
+ "OK: types and errors in server": {
+  "expect": "OK",
+  "files": {
+   "src/server/errors.ts": "export class NotFound extends Error {}\n",
+   "src/app/users/page.tsx": "import { NotFound } from \"@/server/errors\";\nexport default function P() {\n  return <p>{NotFound.name}</p>;\n}\n"
+  }
+ },
+ "OK: i18n and styles": {
+  "expect": "OK",
+  "files": {
+   "src/i18n/en.ts": "export const en = { hello: \"Hello\" };\n",
+   "src/styles/x.css": "p { color: red; }\n",
+   "src/app/users/page.tsx": "import \"@/styles/x.css\";\nimport { en } from \"@/i18n/en\";\nexport default function P() {\n  return <p>{en.hello}</p>;\n}\n"
+  }
+ },
+ "OK: shared action in server": {
+  "expect": "OK",
+  "files": {
+   "src/server/leave.ts": "\"use server\";\nimport \"server-only\";\nimport { cookies } from \"next/headers\";\n\nexport async function leave() {\n  (await cookies()).delete(\"session\");\n}\n",
+   "src/components/leave.tsx": "\"use client\";\nimport { leave } from \"@/server/leave\";\n\nexport const Leave = () => <button onClick={() => leave()}>Leave</button>;\n",
+   "src/app/users/page.tsx": "import { Leave } from \"@/components/leave\";\nexport default function P() {\n  return <Leave />;\n}\n"
+  }
+ },
+ "OK: flat mapper": {
+  "expect": "OK",
+  "files": {
+   "src/lib/map.ts": "type In = Partial<Record<\"a\" | \"b\" | \"c\" | \"d\" | \"e\" | \"f\" | \"g\" | \"h\" | \"i\" | \"j\" | \"k\" | \"l\", string>>;\nexport const map = (x?: In) => ({ a: x?.a ?? \"\", b: x?.b ?? \"\", c: x?.c ?? \"\", d: x?.d ?? \"\", e: x?.e ?? \"\", f: x?.f ?? \"\", g: x?.g ?? \"\", h: x?.h ?? \"\", i: x?.i ?? \"\", j: x?.j ?? \"\", k: x?.k ?? \"\", l: x?.l ?? \"\" });\n",
+   "src/app/users/page.tsx": "import { map } from \"@/lib/map\";\nexport default function P() {\n  return <p>{map().a}</p>;\n}\n"
+  }
+ },
+ "OK: group and dynamic route": {
+  "expect": "OK",
+  "files": {
+   "src/app/(shop)/items/_parts/x.tsx": "export const X = () => <p>x</p>;\n",
+   "src/app/(shop)/items/[id]/page.tsx": "import { X } from \"../_parts/x\";\nexport default function P() {\n  return <X />;\n}\n"
+  }
  }
 }

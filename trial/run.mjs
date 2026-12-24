@@ -1,12 +1,42 @@
-import fs from "node:fs"; import path from "node:path"; import {spawn} from "node:child_process";
-const K=process.argv[2], N=6, cases=Object.entries(JSON.parse(fs.readFileSync(K+"/cfg/cases.json","utf8"))).filter(([n])=>!process.argv[3]||n.includes(process.argv[3]));
-const sh=(cwd,cmd,...a)=>new Promise(r=>{const c=spawn(cwd+"/node_modules/.bin/"+cmd,a,{cwd,env:{...process.env,NEXT_TELEMETRY_DISABLED:"1"}});let o="";c.stdout.on("data",d=>o+=d);c.stderr.on("data",d=>o+=d);c.on("close",code=>r({code,o}))});
-const res=new Map(); let at=0;
-await Promise.all([...Array(N)].map(async(_,w)=>{ const d=`${K}/w${w}`; if(!fs.existsSync(d)) await new Promise(r=>spawn("cp",["-cR",K+"/shop",d]).on("close",r)); for(const f of [".dependency-cruiser.cjs","eslint.config.mjs","package.json"]) fs.copyFileSync(K+"/shop/"+f,d+"/"+f);
- for(;;){ const i=at++; if(i>=cases.length) break; const [name,files]=cases[i]; const old={}; for(const [f,t] of Object.entries(files)){const p=d+"/"+f; old[f]=fs.existsSync(p)?fs.readFileSync(p):null; fs.mkdirSync(path.dirname(p),{recursive:true}); fs.writeFileSync(p,t)}
-  const [c,e,k,t]=await Promise.all([sh(d,"depcruise","src","--output-type","json"),sh(d,"eslint","--format","json"),sh(d,"knip","--reporter","json"),sh(d,"tsc","--noEmit")]);
-  let dc,es,kn; try{dc=[...new Set(JSON.parse(c.o).summary.violations.map(v=>v.rule.name))]}catch{dc=["ERR "+c.o.slice(0,200)]} try{es=[...new Set(JSON.parse(e.o).flatMap(f=>f.messages.map(m=>m.ruleId??m.message.slice(0,50))))]}catch{es=["ERR "+e.o.slice(0,200)]} try{const j=JSON.parse(k.o);kn=[...new Set(j.issues.flatMap(x=>Object.entries(x).filter(([a,b])=>a!=="file"&&Array.isArray(b)&&b.length).map(([a,b])=>a+":"+b.map(z=>z.name).join("/"))))]}catch{kn=["ERR "+k.o.slice(0,200)]}
-  res.set(name,{dc,es,kn,ts:t.o.split("\n").filter(l=>/error TS/.test(l)).map(l=>l.replace(/.*(error TS\d+).*/,"$1"))});
-  for(const [f,o] of Object.entries(old)){const p=d+"/"+f; if(o)fs.writeFileSync(p,o); else {fs.rmSync(p); let q=path.dirname(p); while(fs.readdirSync(q).length===0){fs.rmdirSync(q);q=path.dirname(q)}}}
- }}));
-for(const [n] of cases){const r=res.get(n);console.log(`${n}\n    cruiser: ${r.dc.join(", ")||"-"} | eslint: ${r.es.join(", ")||"-"} | knip: ${r.kn.join(", ")||"-"} | tsc: ${r.ts.join(", ")||"-"}`)}
+// node run.mjs <app> <src|root> [filter]: every case, in copies of <app> made beside it, against its expected answer.
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+const [app, layout, filter = ""] = process.argv.slice(2);
+const cases = Object.entries(JSON.parse(fs.readFileSync(new URL("cases.json", import.meta.url), "utf8"))).filter(([name]) => name.includes(filter));
+const sh = (cwd, command) =>
+  new Promise((done) => {
+    let text = "";
+    const child = spawn(command, { cwd, shell: true, env: { ...process.env, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x", NEXT_TELEMETRY_DISABLED: "1" } });
+    child.stdout.on("data", (part) => (text += part));
+    child.stderr.on("data", (part) => (text += part));
+    child.on("close", (code) => done({ code, text }));
+  });
+const place = (file) => (layout === "src" ? file : file.replace("src/../", "").replace(/^src\//, ""));
+let next = 0, wrong = 0;
+await Promise.all([1, 2, 3, 4].map(async (n) => {
+  const dir = `${app}-${layout}-${n}`;
+  if (!fs.existsSync(dir)) await sh(path.dirname(app), `cp -cR ${app} ${dir}`);
+  while (next < cases.length) {
+    const [name, { expect, files }] = cases[next++];
+    const before = {};
+    for (const [file, text] of Object.entries(files)) {
+      const at = path.join(dir, place(file));
+      before[at] = fs.existsSync(at) ? fs.readFileSync(at) : null;
+      fs.mkdirSync(path.dirname(at), { recursive: true });
+      fs.writeFileSync(at, layout === "src" ? text : text.replace("../../../helpers", "../../helpers"));
+    }
+    const { code, text } = await sh(dir, "npm run -s guard");
+    let right = expect === "OK" || expect === null ? code === 0 : code === 1 && text.includes(expect);
+    if (expect === "BUILD") right = code === 0 && (await sh(dir, "npx next build")).text.includes("server-only");
+    if (!right) { wrong++; console.log(`WRONG ${name} (expected ${expect})\n${text.slice(0, 700)}\n`); }
+    for (const [at, text] of Object.entries(before)) {
+      if (text) { fs.writeFileSync(at, text); continue; }
+      fs.rmSync(at);
+      for (let up = path.dirname(at); fs.readdirSync(up).length === 0; up = path.dirname(up)) fs.rmdirSync(up);
+    }
+  }
+}));
+console.log(`${layout}: ${cases.length} cases, ${wrong} wrong`);
+process.exitCode = wrong ? 1 : 0;
