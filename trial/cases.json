@@ -1,0 +1,117 @@
+{
+ "import: component to page": {
+  "src/components/bad.tsx": "import OrdersPage from \"@/app/orders/page\";\nexport const Bad = () => <OrdersPage />;\n"
+ },
+ "import: lib to app, relative": {
+  "src/lib/bad.ts": "import { remove } from \"../app/orders/actions\";\nexport const bad = remove;\n"
+ },
+ "import: re-export": {
+  "src/lib/bad.ts": "export { remove } from \"@/app/orders/actions\";\n"
+ },
+ "import: dynamic": {
+  "src/lib/bad.ts": "export const bad = () => import(\"@/app/orders/actions\");\n"
+ },
+ "import: only a type": {
+  "src/lib/bad.ts": "import type OrdersPage from \"@/app/orders/page\";\nexport type Bad = typeof OrdersPage;\n"
+ },
+ "cycle": {
+  "src/lib/a.ts": "import { b } from \"./b\";\nexport const a = (): number => b();\n",
+  "src/lib/b.ts": "import { a } from \"./a\";\nexport const b = (): number => a();\n"
+ },
+ "one door: driver in a page": {
+  "src/app/users/page.tsx": "import postgres from \"postgres\";\nexport default async function P() {\n  const r = await postgres(\"x\")`select 1`;\n  return <p>{r.length}</p>;\n}\n"
+ },
+ "one door: driver, dynamic import": {
+  "src/app/users/page.tsx": "export default async function P() {\n  const { default: pg } = await import(\"postgres\");\n  return <p>{typeof pg}</p>;\n}\n"
+ },
+ "one door: driver, require": {
+  "src/app/users/page.tsx": "export default function P() {\n  // eslint-disable-next-line @typescript-eslint/no-require-imports\n  const pg = require(\"postgres\");\n  return <p>{typeof pg}</p>;\n}\n"
+ },
+ "one door: second file in data": {
+  "src/server/other.ts": "import \"server-only\";\nimport postgres from \"postgres\";\nexport const other = postgres(\"x\");\n"
+ },
+ "one door: sql in a page": {
+  "src/app/users/page.tsx": "import { sql } from \"@/server/db\";\nexport default async function P() {\n  const r = await sql`select 1`;\n  return <p>{r.length}</p>;\n}\n"
+ },
+ "one door: another driver": {
+  "src/app/users/page.tsx": "import { DatabaseSync } from \"node:sqlite\";\nexport default function P() {\n  return <p>{typeof DatabaseSync}</p>;\n}\n"
+ },
+ "env: in a page": {
+  "src/app/users/page.tsx": "export default function P() {\n  return <p>{process.env.SECRET}</p>;\n}\n"
+ },
+ "env: destructured": {
+  "src/app/users/page.tsx": "const { env } = process;\nexport default function P() {\n  return <p>{env.SECRET}</p>;\n}\n"
+ },
+ "env: import": {
+  "src/app/users/page.tsx": "import { env } from \"node:process\";\nexport default function P() {\n  return <p>{env.SECRET}</p>;\n}\n"
+ },
+ "folder: new, with an import": {
+  "src/helpers/x.ts": "import { euros } from \"@/lib/money\";\nexport const x = euros(1);\n"
+ },
+ "folder: new, no import": {
+  "src/helpers/x.ts": "export const x = 1;\n",
+  "src/app/users/page.tsx": "import { x } from \"@/helpers/x\";\nexport default function P() {\n  return <p>{x}</p>;\n}\n"
+ },
+ "folder: file loose in src": {
+  "src/utils.ts": "export const x = 1;\n",
+  "src/app/users/page.tsx": "import { x } from \"@/utils\";\nexport default function P() {\n  return <p>{x}</p>;\n}\n"
+ },
+ "dead: file": {
+  "src/lib/old.ts": "export const old = 1;\n"
+ },
+ "dead: export": {
+  "src/lib/money.ts": "export const euros = (cents: number) => `${(cents / 100).toFixed(2)} €`;\nexport const dollars = (cents: number) => `$${cents / 100}`;\n"
+ },
+ "dead: function in a used file": {
+  "src/lib/money.ts": "function dollars(cents: number) {\n  return `$${cents / 100}`;\n}\nexport const euros = (cents: number) => `${(cents / 100).toFixed(2)} €`;\n"
+ },
+ "browser: client component calls data": {
+  "src/components/bad.tsx": "\"use client\";\nimport { listOrders } from \"@/server/orders\";\nexport const Bad = () => <button onClick={() => listOrders()}>x</button>;\n",
+  "src/app/users/page.tsx": "import { Bad } from \"@/components/bad\";\nexport default function P() {\n  return <Bad />;\n}\n"
+ },
+ "browser: data without server-only": {
+  "src/server/users.ts": "import { sql } from \"./db\";\nexport const listUsers = () => sql`select 1`;\n",
+  "src/app/users/page.tsx": "import { listUsers } from \"@/server/users\";\nexport default async function P() {\n  return <p>{(await listUsers()).length}</p>;\n}\n"
+ },
+ "complexity": {
+  "src/lib/bad.ts": "export function bad(n: number) {\n  if (n === 1) return 1;\n  if (n === 2) return 2;\n  if (n === 3) return 3;\n  if (n === 4) return 4;\n  if (n === 5) return 5;\n  if (n === 6) return 6;\n  if (n === 7) return 7;\n  if (n === 8) return 8;\n  if (n === 9) return 9;\n  if (n === 10) return 10;\n  if (n === 11) return 11;\n  if (n === 12) return 12;\n  if (n === 13) return 13;\n  if (n === 14) return 14;\n  if (n === 15) return 15;\n  if (n === 16) return 16;\n  if (n === 17) return 17;\n  if (n === 18) return 18;\n  if (n === 19) return 19;\n  if (n === 20) return 20;\n  if (n === 21) return 21;\n  if (n === 22) return 22;\n  if (n === 23) return 23;\n  if (n === 24) return 24;\n  if (n === 25) return 25;\n  return 0;\n}\n"
+ },
+ "types: any": {
+  "src/lib/bad.ts": "export const bad = (x: any) => x.y;\n"
+ },
+ "types: ts-ignore": {
+  "src/lib/bad.ts": "// @ts-ignore\nexport const bad: number = \"x\";\n"
+ },
+ "types: ts-expect-error with a reason": {
+  "src/lib/bad.ts": "// @ts-expect-error it is fine for now\nexport const bad: number = \"x\";\n"
+ },
+ "escape: eslint-disable": {
+  "src/app/users/page.tsx": "export default function P() {\n  // eslint-disable-next-line no-restricted-properties\n  return <p>{process.env.SECRET}</p>;\n}\n"
+ },
+ "copy: euros written again": {
+  "src/app/users/page.tsx": "const price = (n: number) => `${(n / 100).toFixed(2)} €`;\nexport default function P() {\n  return <p>{price(5)}</p>;\n}\n"
+ },
+ "OK: a page with its own component": {
+  "src/app/users/card.tsx": "export const Card = () => <p>x</p>;\n",
+  "src/app/users/page.tsx": "import { Card } from \"./card\";\nexport default function P() {\n  return <Card />;\n}\n"
+ },
+ "OK: route handler": {
+  "src/app/api/orders/route.ts": "import { listOrders } from \"@/server/orders\";\nexport async function GET() {\n  return Response.json(await listOrders());\n}\n"
+ },
+ "OK: special files": {
+  "src/app/orders/loading.tsx": "export default function L() {\n  return <p>x</p>;\n}\n",
+  "src/app/orders/error.tsx": "\"use client\";\nexport default function E() {\n  return <p>x</p>;\n}\n",
+  "src/app/sitemap.ts": "import type { MetadataRoute } from \"next\";\nexport default function s(): MetadataRoute.Sitemap {\n  return [{ url: \"https://example.com\" }];\n}\n",
+  "src/proxy.ts": "import { NextResponse } from \"next/server\";\nexport function proxy() {\n  return NextResponse.next();\n}\nexport const config = { matcher: \"/orders\" };\n"
+ },
+ "OK: server component that reads data": {
+  "src/components/total.tsx": "import { listOrders } from \"@/server/orders\";\nexport async function Total() {\n  return <p>{(await listOrders()).length}</p>;\n}\n",
+  "src/app/users/page.tsx": "import { Total } from \"@/components/total\";\nexport default function P() {\n  return <Total />;\n}\n"
+ },
+ "OK: NODE_ENV and NEXT_PUBLIC": {
+  "src/app/users/page.tsx": "export default function P() {\n  return <p>{process.env.NODE_ENV} {process.env.NEXT_PUBLIC_NAME}</p>;\n}\n"
+ },
+ "OK: a function with 15 branches": {
+  "src/lib/money.ts": "export function euros(n: number) {\n  if (n === 1) return \"1\";\n  if (n === 2) return \"2\";\n  if (n === 3) return \"3\";\n  if (n === 4) return \"4\";\n  if (n === 5) return \"5\";\n  if (n === 6) return \"6\";\n  if (n === 7) return \"7\";\n  if (n === 8) return \"8\";\n  if (n === 9) return \"9\";\n  if (n === 10) return \"10\";\n  if (n === 11) return \"11\";\n  if (n === 12) return \"12\";\n  if (n === 13) return \"13\";\n  if (n === 14) return \"14\";\n  return `${n} €`;\n}\n"
+ }
+}
