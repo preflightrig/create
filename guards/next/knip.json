@@ -1,5 +1,14 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["{src/,}components/ui/*.tsx"],
-  "ignoreDependencies": ["server-only"]
+  "entry": [
+    "{src/,}components/ui/*.tsx"
+  ],
+  "ignoreDependencies": [
+    "server-only",
+    "@testing-library/react",
+    "@testing-library/dom"
+  ],
+  "exclude": [
+    "types"
+  ]
 }

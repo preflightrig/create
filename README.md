@@ -1,6 +1,6 @@
 # create-preflightrig
 
-Starts a project made for AI coding agents with its order already guarded.
+Starts a project for AI coding agents with the good practices already in place, applied by programs where that is possible.
 
 ```bash
 npm create preflightrig
@@ -8,17 +8,28 @@ npm create preflightrig
 
 ## In a new Next.js project
 
-Run it right after `create-next-app`. It shows one plan and asks one question. It leaves:
+Run it right after `create-next-app`. It shows one plan and asks one question. The practices come from [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) and the guide of Next.js.
 
-- **`npm run guard`**: tools that others maintain, already configured, in one command. It checks the types, who may import whom (dependency-cruiser), your ESLint rules and a few more, code that nobody uses (knip), code that is copied (jscpd), and whether your `AGENTS.md` is true ([preflightrig](https://github.com/preflightrig/cli)). It prints only what failed, with the reason and where the code goes.
-- **A hook for Claude Code** that runs it before the agent finishes, and a workflow that runs it on GitHub with the build. The workflow also says when a pull request touches a guard.
-- **A short section in `AGENTS.md`** for any other agent.
+| Practice | What it leaves | Who applies it |
+|---|---|---|
+| Tests from the first day | Vitest, `npm test` | `npm run guard` |
+| One check that says pass or fail | `npm run guard`: types, tests, ESLint, imports (dependency-cruiser), unused code (knip), copied code (jscpd), and whether `AGENTS.md` is true ([preflightrig](https://github.com/preflightrig/cli)) | you, the agent and GitHub |
+| The agent does not finish without checking | A `Stop` hook. If the session changed nothing, it stays quiet | Claude Code |
+| The same check before a merge | A workflow, with the build | GitHub, if you protect the branch |
+| Secrets are not read | Deny rules for `.env*` | Claude Code |
+| A push asks first | An ask rule | Claude Code |
+| Someone else reviews | A `reviewer` agent that can only read | a model, so it is not certain |
+| Agree before building | `specs/TEMPLATE.md` | you and the agent |
+| Separate copies for each task | `.worktreeinclude` | Claude Code |
+| Short instructions | A section in `AGENTS.md` | any agent |
 
-The rules, in short: pages go in `app/`; what they share goes in `components/`, `hooks/` and `lib/`; data and secrets stay in `server/`, which never reaches the browser; only one file opens the database. With or without `src/`.
+The rules for the code are few: only `db.ts`, in `server/` or `lib/`, opens the database; pages ask a function for the data; what is for the server never reaches the browser; shared code does not depend on a page; no cycles. With or without `src/`.
 
-**Green does not mean safe or well designed.** It does not see who may do what, data that nobody validates, a key written in the code, or a bad design that keeps every rule.
+**One step is only yours:** protect the main branch on GitHub. Without it, all of this can be skipped.
 
-It knows the `app/` folder and ESLint, and is made for new projects: one with history will have many things to correct. Each tool keeps its own standard configuration, so you can stay with the tools and leave us.
+**Green does not mean safe or well designed.** It does not see who may do what, data that nobody validates, a key written in the code, or a bad design that keeps every rule. The rules of Claude Code have limits too: a script can still open `.env`, a hook runs only after you trust the folder, and the agent may finish with a failure that it was told about and says is not its own.
+
+It knows the `app/` folder and ESLint, needs Node 22.22.2 or later for the tests, and is made for new projects: one with history will have many things to correct. Each tool keeps its own standard configuration, so you can stay with the tools and leave us.
 
 ## In any other repository
 

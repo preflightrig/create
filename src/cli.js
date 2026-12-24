@@ -9,8 +9,8 @@ const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.met
 const CHECK = "npx preflightrig check";
 
 const HELP = `create-preflightrig v${VERSION}
-In a new Next.js project: guards that keep its order while agents make it grow.
-dependency-cruiser, knip, ESLint and jscpd, configured, behind "npm run guard".
+In a new Next.js project: the good practices for working with agents, already in
+place. Tests, one check behind "npm run guard", hooks, a reviewer and a workflow.
 In any other repository without agent instructions: a short AGENTS.md, with
 commands that really exist, and a template for specs.
 
@@ -43,7 +43,7 @@ async function guards({ done, taken, writes, notes, install, command }, { root, 
     out(`Nothing was written, because these are already here or are links:\n${taken.map((f) => `  ${f}\n`).join("")}Move them away, or add the guards by hand.\n`);
     return 1;
   }
-  out("Guards that keep the order of this Next.js project:\n\n");
+  out("The good practices, already in place in this Next.js project:\n\n");
   for (const { rel, why, was } of writes) out(`  ${was === null ? "new   " : "change"} ${rel.padEnd(29)} ${why}\n`);
   for (const note of notes) out(`\nNote: ${note}\n`);
   out("\nThey do not see who may do what, data that nobody validates, or a key in the code.\nThey are made for new projects: one with history will have many things to correct.\n\n");
@@ -55,7 +55,7 @@ async function guards({ done, taken, writes, notes, install, command }, { root, 
     out(`It stopped before the end: ${err.code ?? err.message}. "git status" shows what was written.\n`);
     return 1;
   }
-  out(`Written. Now install the tools, and look:\n\n  ${install}\n  ${command}\n\nTo undo it all before a commit: git restore package.json AGENTS.md, and delete the new files.\n`);
+  out(`Written. Now install the tools, and look:\n\n  ${install}\n  ${command}\n\nOne step is only yours. To protect the main branch: on GitHub, Settings > Rules >\nRulesets, require a pull request and the check "In order". Without it, all of this can be skipped.\n\nTo undo it all before a commit: git restore package.json AGENTS.md, and delete the new files.\n`);
   return 0;
 }
 

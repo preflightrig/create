@@ -1,15 +1,17 @@
 // The rules of the project, and on top of them the ones that keep its order. "npm run guard" uses this file.
 import project from "./eslint.config.mjs";
 
-const FOLDERS = "{app,components,hooks,i18n,lib,server,styles,test,types}";
 const EXT = "{js,jsx,mjs,cjs,ts,tsx,mts,cts}";
-const CODE = [`src/**/*.${EXT}`, `${FOLDERS}/**/*.${EXT}`, `{proxy,middleware}.${EXT}`];
-const ENV = "Only server/ reads process.env. Add a function there that returns what you need. Source: Next.js guide, data-security.";
+const CODE = [`**/*.${EXT}`];
+// Programs that people run by hand, and the settings of the tools, are not the application.
+const NOT_THE_APP = [`*.config.${EXT}`, "*.guard.mjs", ".*", "{scripts,drizzle,prisma,migrations}/**"];
+const ENV = "Only server/, lib/env.ts and lib/db.ts read process.env. Add a function there that returns what you need. Source: Next.js guide, data-security.";
 
 const guards = [
   ...project,
   {
     files: CODE,
+    ignores: NOT_THE_APP,
     // A comment in the code cannot turn a rule off: exceptions are written here, where a person sees them.
     linterOptions: { noInlineConfig: true },
     rules: {
@@ -21,7 +23,7 @@ const guards = [
   },
   {
     files: CODE,
-    ignores: ["{src/,}server/**", "{src/,}instrumentation*.*"],
+    ignores: [...NOT_THE_APP, "{src/,}server/**", "{src/,}lib/{env,db}.*", "{src/,}instrumentation*.*", "**/*.{test,spec}.*"],
     rules: {
       "no-restricted-syntax": [
         "error",

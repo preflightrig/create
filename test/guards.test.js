@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { run } from "../src/cli.js";
 
 const NEXT = {
@@ -110,7 +111,7 @@ describe("guards for a new Next.js project", () => {
       assert.equal(code, 0);
       assert.equal(files[".claude/settings.json"], '{"model":"x"}');
       assert.match(out, /\.claude\/settings\.json.*already/);
-      assert.match(out, /guard\.mjs" --hook/);
+      assert.match(out, /guard\.mjs.*--hook/);
     }));
 
   test("keeps the indentation of package.json", () =>
@@ -162,4 +163,114 @@ describe("guards for a new Next.js project", () => {
       assert.equal(files[".github/workflows/guard.yml"], undefined);
       assert.match(out, /workflow/);
     }));
+
+  // The practices that always have to be there: spec 0010 of preflightrig, part 0.
+  test("tests from the first day: npm test, and inside the guard", () =>
+    inRepo(NEXT, async ({ create }) => {
+      const { out, files } = await create(["--yes"]);
+      const { scripts } = JSON.parse(files["package.json"]);
+      assert.match(scripts.test, /vitest/);
+      assert.match(scripts["guard:tests"], /vitest run/);
+      assert.ok(files["vitest.config.mts"]);
+      assert.match(out, /npm install -D .*@types\/node@22.* vitest@/);
+    }));
+
+  test("a project with its own tests keeps them, and the guard runs those", () => {
+    const pkg = JSON.parse(NEXT["package.json"]);
+    pkg.scripts.test = "jest";
+    return inRepo({ ...NEXT, "package.json": JSON.stringify(pkg) }, async ({ create }) => {
+      const { code, out, files } = await create(["--yes"]);
+      assert.equal(code, 0);
+      const { scripts } = JSON.parse(files["package.json"]);
+      assert.equal(scripts.test, "jest");
+      assert.equal(scripts["guard:tests"], "npm run test");
+      assert.equal(files["vitest.config.mts"], undefined);
+      assert.doesNotMatch(out, /vitest@/);
+    });
+  });
+
+  test("Claude Code: checks before it finishes, does not read secrets, asks before it pushes", () =>
+    inRepo(NEXT, async ({ create }) => {
+      const settings = JSON.parse((await create(["--yes"])).files[".claude/settings.json"]);
+      assert.match(settings.hooks.Stop[0].hooks[0].command, /guard\.mjs" --hook/);
+      assert.deepEqual(settings.permissions.deny, ["Read(.env*)", "Read(!.env.example)"]);
+      assert.deepEqual(settings.permissions.ask, ["Bash(git push *)"]);
+      assert.deepEqual(settings.permissions.allow, ["Bash(npm run guard)", "Bash(npm test)"]);
+      assert.match(settings.hooks.SessionStart[0].hooks[0].command, /guard\.mjs" --start/);
+    }));
+
+  test("a reviewer that can only read, a template for specs, and settings for new worktrees", () =>
+    inRepo(NEXT, async ({ create }) => {
+      const { files } = await create(["--yes"]);
+      assert.match(files[".claude/agents/reviewer.md"], /^tools: Read, Grep, Glob$/m);
+      assert.match(files["specs/TEMPLATE.md"], /Success criteria/);
+      assert.match(files[".worktreeinclude"], /^\.env\.local$/m);
+      for (const word of ["specs/TEMPLATE.md", "reviewer", "npm test"]) assert.ok(files["AGENTS.md"].includes(word), word);
+    }));
+
+  test("what the project already has of these is kept", () =>
+    inRepo({ ...NEXT, ".worktreeinclude": "mine\n", ".claude/agents/reviewer.md": "mine\n", "specs/0001-x.md": "mine\n" }, async ({ create }) => {
+      const { code, files } = await create(["--yes"]);
+      assert.equal(code, 0);
+      assert.equal(files[".worktreeinclude"], "mine\n");
+      assert.equal(files[".claude/agents/reviewer.md"], "mine\n");
+      assert.equal(files["specs/TEMPLATE.md"], undefined);
+    }));
+
+  test("says what is certain only on GitHub, and how to turn it on", () =>
+    inRepo(NEXT, async ({ create }) => assert.match((await create(["--yes"])).out, /protect.*main[\s\S]*In order/i)));
+
+  test("the section for agents stays short", () =>
+    inRepo({ ...NEXT, "AGENTS.md": null }, async ({ create }) => assert.ok((await create(["--yes"])).files["AGENTS.md"].split("\n").length <= 25)));
+});
+
+// Found in a real session: asked for 2 + 2, the agent deleted a file of the user to make the guards pass.
+describe("the hook, in a project where the guards already fail", () => {
+  const inProject = (fn) =>
+    inRepo({ "package.json": JSON.stringify({ scripts: { "guard:x": "node -e \"console.log('broken');process.exit(1)\"" } }), "node_modules/dependency-cruiser/x": "", ".gitignore": "node_modules\n", "a.txt": "a\n", "mine.txt": "not in git\n" }, ({ root }) => {
+      fs.mkdirSync(path.join(root, "scripts"));
+      fs.copyFileSync(new URL("../guards/next/guard.mjs", import.meta.url), path.join(root, "scripts/guard.mjs"));
+      const git = (...args) => spawnSync("git", ["-c", "user.name=x", "-c", "user.email=x@example.com", ...args], { cwd: root });
+      git("init", "-q");
+      git("add", "a.txt", "package.json", ".gitignore", "scripts");
+      git("commit", "-qm", "x");
+      const session = `test-${path.basename(root)}`;
+      const guard = (flag, id = session) => spawnSync(process.execPath, ["scripts/guard.mjs", flag], { cwd: root, input: JSON.stringify({ session_id: id }), encoding: "utf8" });
+      return fn({ root, git, guard });
+    });
+
+  test("a session that changed nothing may finish", () =>
+    inProject(({ guard }) => {
+      assert.equal(guard("--start").status, 0);
+      assert.equal(guard("--hook").status, 0);
+    }));
+
+  for (const [name, change] of [
+    ["edits a file", (root) => fs.writeFileSync(path.join(root, "a.txt"), "b\n")],
+    ["adds a file", (root) => fs.writeFileSync(path.join(root, "new.txt"), "")],
+    ["edits a file that git does not have", (root) => fs.writeFileSync(path.join(root, "mine.txt"), "other\n")],
+    ["commits", (root, git) => (fs.writeFileSync(path.join(root, "a.txt"), "b\n"), git("commit", "-qam", "y"))],
+  ]) {
+    test(`a session that ${name} may not, and is told to leave alone what is not its own`, () =>
+      inProject(({ root, git, guard }) => {
+        guard("--start");
+        change(root, git);
+        const { status, stderr } = guard("--hook");
+        assert.equal(status, 2);
+        assert.match(stderr, /broken/);
+        assert.match(stderr, /[Dd]o not (delete|change).*did not/);
+      }));
+  }
+
+  test("it may finish after it was told, if it leaves the failure to the person, and is stopped again if it changes more", () =>
+    inProject(({ root, guard }) => {
+      guard("--start");
+      fs.writeFileSync(path.join(root, "a.txt"), "b\n");
+      assert.equal(guard("--hook").status, 2);
+      assert.equal(guard("--hook").status, 0);
+      fs.writeFileSync(path.join(root, "a.txt"), "c\n");
+      assert.equal(guard("--hook").status, 2);
+    }));
+
+  test("when it does not know how the session started, it checks", () => inProject(({ guard }) => assert.equal(guard("--hook", "unknown").status, 2)));
 });

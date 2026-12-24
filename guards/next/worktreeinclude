@@ -1,0 +1,4 @@
+# Files that git ignores and a new worktree of Claude Code needs.
+.env
+.env.local
+.env.*.local
