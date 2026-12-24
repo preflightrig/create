@@ -6,13 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "guard": "node scripts/guard.mjs",
-    "guard:types": "next typegen && tsc --noEmit",
-    "guard:imports": "depcruise . --config .dependency-cruiser.mjs --output-type err-long",
-    "guard:code": "eslint --config eslint.config.mjs",
-    "guard:unused": "knip --config knip.json",
-    "guard:copies": "jscpd . --config .jscpd.json"
+    "lint": "eslint"
   },
   "dependencies": {
     "next": "16.5.3",

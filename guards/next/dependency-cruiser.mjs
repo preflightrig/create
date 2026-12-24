@@ -11,7 +11,7 @@ const GUIDE = "Source: Next.js guide, data-security.";
 
 const rule = (name, comment, from, to) => ({ name, comment, severity: "error", from, to });
 
-export default {
+const guards = {
   forbidden: [
     rule(
       "shared-code-does-not-know-pages",
@@ -85,9 +85,11 @@ export default {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "^(\\.next|out|build)/" },
+    exclude: { path: "^(\\.next|out|build|coverage)/" },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: { exportsFields: ["exports"], conditionNames: ["import", "require", "node", "default", "types"] },
   },
 };
+
+export default guards;
