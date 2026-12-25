@@ -155,13 +155,33 @@ describe("guards for a new Next.js project", () => {
       }));
   }
 
-  test("pnpm: its own command, and no workflow for npm", () =>
+  test("pnpm: its own commands, also on GitHub", () =>
     inRepo({ ...NEXT, "package-lock.json": null, "pnpm-lock.yaml": "" }, async ({ create }) => {
       const { out, files } = await create(["--yes"]);
       assert.match(out, /pnpm add -D --save-exact/);
       assert.match(files["AGENTS.md"], /`pnpm run guard`/);
-      assert.equal(files[".github/workflows/guard.yml"], undefined);
-      assert.match(out, /workflow/);
+      const workflow = files[".github/workflows/guard.yml"];
+      for (const step of ["npm install -g pnpm@12", "pnpm install --frozen-lockfile", "pnpm run guard", "pnpm run build"]) assert.ok(workflow.includes(`- run: ${step}\n`), step);
+      assert.doesNotMatch(workflow, /npm ci|- run: npm run|cache: npm/);
+      assert.match(out, /check "In order"/);
+    }));
+
+  for (const [manager, lock] of [["yarn", "yarn.lock"], ["bun", "bun.lock"]]) {
+    test(`${manager}: no workflow, and it does not ask for a check that is not there`, () =>
+      inRepo({ ...NEXT, "package-lock.json": null, [lock]: "" }, async ({ create }) => {
+        const { out, files } = await create(["--yes"]);
+        assert.equal(files[".github/workflows/guard.yml"], undefined);
+        assert.doesNotMatch(out, /In order/);
+        assert.match(out, new RegExp(`protect[\\s\\S]*${manager} run guard`, "i"));
+      }));
+  }
+
+  test("bun: runs the script, because \"bun test\" is another program", () =>
+    inRepo({ ...NEXT, "package-lock.json": null, "bun.lock": "" }, async ({ create }) => {
+      const { files } = await create(["--yes"]);
+      assert.match(files["AGENTS.md"], /Tests: `bun run test`/);
+      assert.ok(JSON.parse(files[".claude/settings.json"]).permissions.allow.includes("Bash(bun run test)"));
+      assert.doesNotMatch(files["AGENTS.md"] + files[".claude/settings.json"], /bun test/);
     }));
 
   // The practices that always have to be there: spec 0010 of preflightrig, part 0.

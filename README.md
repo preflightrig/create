@@ -29,7 +29,7 @@ The rules for the code are few: only `db.ts`, in `server/` or `lib/`, opens the 
 
 **Green does not mean safe or well designed.** It does not see who may do what, data that nobody validates, a key written in the code, or a bad design that keeps every rule. The rules of Claude Code have limits too: a script can still open `.env`, a hook runs only after you trust the folder, and the agent may finish with a failure that it was told about and says is not its own.
 
-It knows the `app/` folder and ESLint, needs Node 22.22.2 or later for the tests, and is made for new projects: one with history will have many things to correct. Each tool keeps its own standard configuration, so you can stay with the tools and leave us.
+With npm and pnpm it also writes the workflow for GitHub. With yarn and bun it has not been tried, and the workflow is yours to write. It knows the `app/` folder and ESLint, needs Node 22.22.2 or later for the tests, and is made for new projects: one with history will have many things to correct. Each tool keeps its own standard configuration, so you can stay with the tools and leave us.
 
 ## In any other repository
 

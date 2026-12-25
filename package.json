@@ -1,7 +1,7 @@
 {
   "name": "create-preflightrig",
-  "version": "0.1.0",
-  "description": "Starts a Next.js project made for AI coding agents with its order guarded: dependency-cruiser, knip, ESLint and jscpd, configured, in one command. Elsewhere, a short AGENTS.md that is true.",
+  "version": "0.2.0",
+  "description": "Starts a Next.js project for AI coding agents with the good practices already in place: tests, one check, hooks for Claude Code, a reviewer and a workflow. Elsewhere, a short AGENTS.md that is true.",
   "type": "module",
   "bin": {
     "create-preflightrig": "bin/create-preflightrig.js"
@@ -21,6 +21,7 @@
     "agents-md",
     "ai-agents",
     "claude-code",
+    "nextjs",
     "cursor",
     "copilot",
     "specs",
