@@ -1,6 +1,6 @@
 # The trial of the guards
 
-`next/` is a small shop on top of `create-next-app` 16.5.3, in order, without the guards. `cases.json` changes one thing at a time and says what `npm run guard` must answer: 46 ways to break a rule and 25 changes that are fine.
+`next/` is a small shop on top of `create-next-app` 16.5.3, in order, without the guards. `cases.json` changes one thing at a time and says what `npm run guard` must answer: 48 ways to break a rule and 28 changes that are fine.
 
 ```bash
 node trial/prepare.mjs /tmp/shop src     # the shop, with the guards of this copy

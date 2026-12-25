@@ -28,6 +28,7 @@ For each one: is it right, is it too strict, or would you turn it off on the fir
 7. No cycles, no unused files, exports or packages, and no copied code of 50 tokens and 5 lines or more.
 8. A file has at most 500 lines, and a function a complexity of at most 30.
 9. A comment in the code cannot turn a rule off.
+10. A comma is not turned into a dot to read a number in a file that never says what a dot already there means (`1.500`).
 
 They live in [`guards/next/`](../guards/next).
 
