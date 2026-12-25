@@ -467,5 +467,40 @@
       "src/server/users.ts": "import \"server-only\";\nconst user = { name: \"a\", passwordHash: \"b\" };\nexport function publicUser() {\n  const { passwordHash: _passwordHash, ...rest } = user;\n  return rest;\n}\n",
       "src/app/users/page.tsx": "import { publicUser } from \"@/server/users\";\nexport default function P() {\n  return <p>{publicUser().name}</p>;\n}\n"
     }
+  },
+  "number: 1.500 read as 1,5": {
+    "expect": "1.500",
+    "files": {
+      "src/lib/number.ts": "export function readNumber(text: string) {\n  return Number(text.trim().replace(\",\", \".\"));\n}\n",
+      "src/app/load/page.tsx": "import { readNumber } from \"@/lib/number\";\nexport default function P() {\n  return <p>{readNumber(\"1.500\")}</p>;\n}\n"
+    }
+  },
+  "number: 1.500 read as 1,5, in server": {
+    "expect": "1.500",
+    "files": {
+      "src/server/number.ts": "import \"server-only\";\nexport const readNumber = (text: string) => parseFloat(text.replace(/,/g, \".\"));\n",
+      "src/app/load/page.tsx": "import { readNumber } from \"@/server/number\";\nexport default function P() {\n  return <p>{readNumber(\"1.500\")}</p>;\n}\n"
+    }
+  },
+  "OK: a number that asks when the dot may be thousands": {
+    "expect": "OK",
+    "files": {
+      "src/lib/number.ts": "export function readNumber(text: string) {\n  if (/^\\d{1,3}(\\.\\d{3})+$/.test(text)) return null;\n  return Number(text.replace(\",\", \".\"));\n}\n",
+      "src/app/load/page.tsx": "import { readNumber } from \"@/lib/number\";\nexport default function P() {\n  return <p>{readNumber(\"1.500\")}</p>;\n}\n"
+    }
+  },
+  "OK: a number that takes the thousands out": {
+    "expect": "OK",
+    "files": {
+      "src/lib/number.ts": "export function readNumber(text: string) {\n  return Number(text.replaceAll(\".\", \"\").replace(\",\", \".\"));\n}\n",
+      "src/app/load/page.tsx": "import { readNumber } from \"@/lib/number\";\nexport default function P() {\n  return <p>{readNumber(\"1.500\")}</p>;\n}\n"
+    }
+  },
+  "OK: a number written for a person": {
+    "expect": "OK",
+    "files": {
+      "src/lib/number.ts": "export function readNumber(text: string) {\n  return Number(text).toFixed(2).replace(\".\", \",\");\n}\n",
+      "src/app/load/page.tsx": "import { readNumber } from \"@/lib/number\";\nexport default function P() {\n  return <p>{readNumber(\"1.500\")}</p>;\n}\n"
+    }
   }
 }
