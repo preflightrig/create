@@ -1,0 +1,15 @@
+name: A false alarm
+description: A guard stopped code that is correct
+labels: [false-alarm]
+body:
+  - type: textarea
+    attributes: { label: The smallest code that shows it, description: "With the path of each file. No private code or keys.", render: tsx }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What the guard said, render: text }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Why the code is correct, description: "A link to the guide of Next.js helps." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Versions, description: "Next.js, Node and create-preflightrig" }
