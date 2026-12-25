@@ -12,6 +12,9 @@ const HOOK = process.argv.includes("--hook");
 const START = process.argv.includes("--start");
 const git = (args, options) => spawnSync("git", args, { encoding: "utf8", maxBuffer: 2 ** 28, ...options });
 
+// Windows can write one folder in two ways (RUNNER~1). The native call gives one name.
+const real = (folder) => realpathSync.native(folder);
+
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const input = HOOK || START ? JSON.parse(readFileSync(0, "utf8").trim() || "{}") : {};
 if (input.cwd && existsSync(input.cwd)) {
@@ -19,11 +22,11 @@ if (input.cwd && existsSync(input.cwd)) {
   const at = (cwd) => {
     const { status, stdout } = git(["rev-parse", "--git-common-dir", "--show-toplevel"], { cwd });
     const [common, top] = stdout?.trim().split(/\r?\n/) ?? [];
-    return status === 0 ? { repository: realpathSync(path.resolve(cwd, common)), top } : null;
+    return status === 0 ? { repository: real(path.resolve(cwd, common)), top } : null;
   };
   const [here, there] = [at(process.cwd()), at(input.cwd)];
   // Only a project in the root of its repository: in another place, the folder of this file is the one that counts.
-  if (here && here.repository === there?.repository && realpathSync(here.top) === realpathSync(process.cwd()) && existsSync(path.join(there.top, "scripts/guard.mjs"))) process.chdir(there.top);
+  if (here && here.repository === there?.repository && real(here.top) === real(process.cwd()) && existsSync(path.join(there.top, "scripts/guard.mjs"))) process.chdir(there.top);
 }
 const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
 

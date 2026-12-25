@@ -117,7 +117,7 @@ export function planGuards(root, manager) {
   if (taken.length > 0) return { taken: [...new Set(taken)] };
 
   const notes = [];
-  const source = ([rel, name, why]) => ({ rel, why, was: null, text: fs.readFileSync(new URL(name, FROM), "utf8") });
+  const source = ([rel, name, why]) => ({ rel, why, was: null, text: fs.readFileSync(new URL(name, FROM), "utf8").replaceAll("\r\n", "\n") });
   const writes = files.map(source);
   for (const extra of EXTRAS) if (!lstat(root, extra[0])) writes.push(source(extra));
   const template = "specs/TEMPLATE.md";
