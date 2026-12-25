@@ -21,7 +21,7 @@ Run it right after `create-next-app`. It shows one plan and asks one question. T
 | Someone else reviews | A `reviewer` agent that can only read | a model, so it is not certain |
 | Agree before building | `specs/TEMPLATE.md` | you and the agent |
 | Separate copies for each task | `.worktreeinclude` | Claude Code |
-| Short instructions | A section in `AGENTS.md` | any agent |
+| Short instructions | A section in `AGENTS.md`, and a `CLAUDE.md` of one line that imports it | any agent |
 
 The rules for the code are few: only `db.ts`, in `server/` or `lib/`, opens the database; pages ask a function for the data; files in `server/`, `lib/db.ts` and `lib/env.ts` must say that they are only for the server, so the build stops them in the browser; shared code does not depend on a page; no cycles. With or without `src/`.
 

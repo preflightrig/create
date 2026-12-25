@@ -132,6 +132,11 @@ export function planGuards(root, manager) {
     writes.push({ rel: ".gitignore", why: "leaves out the worktrees of Claude Code", was: lstat(root, ".gitignore") ? ignored : null, text: `${ignored}${ignored === "" ? "" : ignored.endsWith("\n") ? "\n" : "\n\n"}# worktrees of Claude Code\n.claude/worktrees/\n` });
   writes.push({ rel: "package.json", why: "adds the guard scripts", was: pkgText, text: pkg });
   writes.push({ rel: instructions, why: "adds how to work here", was: before || null, text: `${before}${before === "" ? "# Agent instructions\n\n" : before.endsWith("\n") ? "\n" : "\n\n"}${section(manager, specs ? null : template)}` });
+  // Without this, a CLAUDE.md in this folder or in one above makes Claude Code skip AGENTS.md.
+  const claude = ["CLAUDE.md", ".claude/CLAUDE.md"].find((f) => lstat(root, f));
+  if (instructions === "AGENTS.md" && !claude) writes.push({ rel: "CLAUDE.md", why: "makes Claude Code read AGENTS.md in every case", was: null, text: "@AGENTS.md\n" });
+  else if (instructions === "AGENTS.md" && !(lstat(root, claude).isFile() && /@(\.{1,2}\/)?AGENTS\.md\b/.test(read(root, claude))))
+    notes.push(`${claude} is already there and was left as it is. With it, Claude Code does not read AGENTS.md. To have both, add this line to it: ${claude === "CLAUDE.md" ? "@AGENTS.md" : "@../AGENTS.md"}`);
   const check = writes.some(({ rel }) => rel === WORKFLOW[0]) ? 'the check "In order"' : `a check that runs "${command}" and the build`;
   return { writes, notes, check, install: `${INSTALL[manager]} ${PACKAGES}${ownTests ? "" : ` ${TEST_PACKAGES}`}`, command };
 }
