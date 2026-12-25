@@ -35,6 +35,12 @@ export const findInstructions = (root) => INSTRUCTIONS.find((f) => lstat(root, f
 export const findSpecs = (root) =>
   SPEC_FOLDERS.find((d) => lstat(root, d)?.isDirectory() && fs.readdirSync(path.join(root, d)).some((f) => f.endsWith(".md"))) ?? null;
 
+/** The package manager: the declared one, then the lockfile, then npm. */
+export function findManager(root, pkg) {
+  const declared = String(pkg?.packageManager ?? "").match(/^(npm|pnpm|yarn|bun)@/)?.[1];
+  return declared ?? LOCKFILES[Object.keys(LOCKFILES).find((f) => lstat(root, f))] ?? "npm";
+}
+
 function nodeCommands(root, problems) {
   const text = read(root, "package.json");
   if (text === null) return [];
@@ -45,9 +51,7 @@ function nodeCommands(root, problems) {
     problems.push("package.json is not valid JSON, so its scripts were not read.");
     return [];
   }
-  const declared = String(pkg?.packageManager ?? "").match(/^(npm|pnpm|yarn|bun)@/)?.[1];
-  const locked = Object.keys(LOCKFILES).find((f) => lstat(root, f));
-  const manager = declared ?? LOCKFILES[locked] ?? "npm";
+  const manager = findManager(root, pkg);
   const has = (name) => {
     const script = pkg?.scripts?.[name];
     return typeof script === "string" && script.trim() !== "" && !PLACEHOLDER.test(script);

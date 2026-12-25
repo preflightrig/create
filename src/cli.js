@@ -1,23 +1,27 @@
 // Finds what is there, shows what it would add, and writes only what is accepted.
 import fs from "node:fs";
 import path from "node:path";
-import { findInstructions, findSpecs, findCommands } from "./find.js";
+import { findInstructions, findSpecs, findCommands, findManager } from "./find.js";
+import { isNext, planGuards, writeGuards } from "./guards.js";
 import { agentsMd, SPEC_TEMPLATE } from "./templates.js";
 
 const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const CHECK = "npx preflightrig check";
 
 const HELP = `create-preflightrig v${VERSION}
-Gives a repository without agent instructions a short AGENTS.md, with commands
-that really exist, and a template for specs.
+In a new Next.js project: the good practices for working with agents, already in
+place. Tests, one check behind "npm run guard", hooks, a reviewer and a workflow.
+In any other repository without agent instructions: a short AGENTS.md, with
+commands that really exist, and a template for specs.
 
 Usage, in the root of the repository:
-  npm create preflightrig            Show each file and ask before writing it
+  npm create preflightrig            Show the plan and ask before writing
   npm create preflightrig -- --yes   Write without asking
   npm create preflightrig -- --help
 
-It never overwrites a file and does nothing if there are already instructions
-for an agent. Without a terminal and without --yes it only shows the plan.
+It never overwrites a file. In Next.js it adds scripts to package.json and a
+section to AGENTS.md, and it says so first. It runs and installs nothing: it
+prints the command. Without a terminal and without --yes it only shows the plan.
 Exit codes: 0 done or nothing to do · 1 a file could not be written · 2 usage error.
 `;
 
@@ -32,6 +36,29 @@ function create(root, rel, text) {
   fs.writeFileSync(path.join(root, rel), text, { flag: "wx" });
 }
 
+/** The guards of a Next.js project: one plan and one question. Returns the exit code. */
+async function guards({ done, taken, writes, notes, install, command }, { root, out, ask, yes }) {
+  if (done) return out("The guards are already here, so nothing was written.\n"), 0;
+  if (taken) {
+    out(`Nothing was written, because these are already here or are links:\n${taken.map((f) => `  ${f}\n`).join("")}Move them away, or add the guards by hand.\n`);
+    return 1;
+  }
+  out("The good practices, already in place in this Next.js project:\n\n");
+  for (const { rel, why, was } of writes) out(`  ${was === null ? "new   " : "change"} ${rel.padEnd(29)} ${why}\n`);
+  for (const note of notes) out(`\nNote: ${note}\n`);
+  out("\nThey do not see who may do what, data that nobody validates, or a key in the code.\nThey are made for new projects: one with history will have many things to correct.\n\n");
+  if (!yes && !ask) return out("Nothing was written: there is no terminal to ask in. To write these files, add -- --yes\n"), 0;
+  if (!yes && !/^y(es)?$/i.test((await ask("Write them? [y/N] ")).trim())) return out("Nothing was written.\n"), 0;
+  try {
+    writeGuards(root, writes);
+  } catch (err) {
+    out(`It stopped before the end: ${err.code ?? err.message}. "git status" shows what was written.\n`);
+    return 1;
+  }
+  out(`Written. Now install the tools, and look:\n\n  ${install}\n  ${command}\n\nOne step is only yours. To protect the main branch: on GitHub, Settings > Rules >\nRulesets, require a pull request and the check "In order". Without it, all of this can be skipped.\n\nTo undo it all before a commit: git restore package.json AGENTS.md, and delete the new files.\n`);
+  return 0;
+}
+
 /**
  * @param {string[]} args
  * @param {{cwd: string, out: (s: string) => void, ask: ((q: string) => Promise<string>) | null}} io
@@ -43,6 +70,12 @@ export async function run(args, { cwd: root, out, ask }) {
   if (args.includes("--version") || args.includes("-v")) return out(`${VERSION}\n`), 0;
   const yes = args.includes("--yes") || args.includes("-y");
   if (args.some((a) => a !== "--yes" && a !== "-y")) return out(HELP), 2;
+
+  if (isNext(root)) {
+    const plan = planGuards(root, findManager(root, JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8").replace(/^\uFEFF/, ""))));
+    if (!plan.unknown) return guards(plan, { root, out, ask, yes });
+    out(`This is a Next.js project, but ${plan.unknown}. No guard was written.\n`);
+  }
 
   const existing = findInstructions(root);
   if (existing) {

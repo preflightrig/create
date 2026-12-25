@@ -1,14 +1,15 @@
 {
   "name": "create-preflightrig",
   "version": "0.1.0",
-  "description": "Gives a repository a short AGENTS.md with commands that really exist, and a spec template. Shows each file and asks before writing it.",
+  "description": "Starts a Next.js project made for AI coding agents with its order guarded: dependency-cruiser, knip, ESLint and jscpd, configured, in one command. Elsewhere, a short AGENTS.md that is true.",
   "type": "module",
   "bin": {
     "create-preflightrig": "bin/create-preflightrig.js"
   },
   "files": [
     "bin",
-    "src"
+    "src",
+    "guards"
   ],
   "scripts": {
     "test": "node --test"

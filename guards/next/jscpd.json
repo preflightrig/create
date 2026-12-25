@@ -1,0 +1,22 @@
+{
+  "minTokens": 50,
+  "minLines": 5,
+  "threshold": 0,
+  "exitCode": 1,
+  "reporters": [
+    "console"
+  ],
+  "format": [
+    "typescript",
+    "tsx",
+    "javascript",
+    "jsx"
+  ],
+  "ignore": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/components/ui/**",
+    "**/*.test.*",
+    "**/*.spec.*"
+  ]
+}

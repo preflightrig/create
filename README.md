@@ -1,24 +1,45 @@
 # create-preflightrig
 
-Gives a repository its first `AGENTS.md`: short, and with commands that really exist.
+Starts a project for AI coding agents with the good practices already in place, applied by programs where that is possible.
 
 ```bash
 npm create preflightrig
 ```
 
-Run it in the root of a repository that has no instructions for AI coding agents yet. It offers two files, shows you each one and asks before writing it:
+## In a new Next.js project
 
-- **`AGENTS.md`** with the test, lint, type check and build commands it finds in `package.json`, `Cargo.toml`, `go.mod` or a `Makefile`, where your specs live, and three working rules.
-- **`specs/TEMPLATE.md`**, a short template for agreeing on a change before writing it. Skipped if you already have a folder for specs or decisions.
+Run it right after `create-next-app`. It shows one plan and asks one question. The practices come from [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices) and the guide of Next.js.
 
-It leaves out what an agent can find by reading your code, and tells you what only your team can add.
+| Practice | What it leaves | Who applies it |
+|---|---|---|
+| Tests from the first day | Vitest, `npm test` | `npm run guard` |
+| One check that says pass or fail | `npm run guard`: types, tests, ESLint, imports (dependency-cruiser), unused code (knip), copied code (jscpd), and whether `AGENTS.md` is true ([preflightrig](https://github.com/preflightrig/cli)) | you, the agent and GitHub |
+| The agent does not finish without checking | A `Stop` hook. If the session changed nothing, it stays quiet | Claude Code |
+| The same check before a merge | A workflow, with the build | GitHub, if you protect the branch |
+| Secrets are not read | Deny rules for `.env*` | Claude Code |
+| A push asks first | An ask rule | Claude Code |
+| Someone else reviews | A `reviewer` agent that can only read | a model, so it is not certain |
+| Agree before building | `specs/TEMPLATE.md` | you and the agent |
+| Separate copies for each task | `.worktreeinclude` | Claude Code |
+| Short instructions | A section in `AGENTS.md` | any agent |
+
+The rules for the code are few: only `db.ts`, in `server/` or `lib/`, opens the database; pages ask a function for the data; what is for the server never reaches the browser; shared code does not depend on a page; no cycles. With or without `src/`.
+
+**One step is only yours:** protect the main branch on GitHub. Without it, all of this can be skipped.
+
+**Green does not mean safe or well designed.** It does not see who may do what, data that nobody validates, a key written in the code, or a bad design that keeps every rule. The rules of Claude Code have limits too: a script can still open `.env`, a hook runs only after you trust the folder, and the agent may finish with a failure that it was told about and says is not its own.
+
+It knows the `app/` folder and ESLint, needs Node 22.22.2 or later for the tests, and is made for new projects: one with history will have many things to correct. Each tool keeps its own standard configuration, so you can stay with the tools and leave us.
+
+## In any other repository
+
+If it has no instructions for agents, it offers a short `AGENTS.md` with the test, lint, type check and build commands that really exist, and `specs/TEMPLATE.md`, a template for agreeing on a change before writing it.
 
 ## What it will not do
 
-- Overwrite a file, or write anything if there are already instructions for an agent.
+- Overwrite a file. In Next.js it adds scripts to `package.json` and a section to `AGENTS.md`, and says so first.
 - Write without asking, unless you add `--yes`: `npm create preflightrig -- --yes`
-- Copy text from your repository into the files it writes, other than the fixed names of commands and folders.
-- Use the network, run other programs, or install dependencies. It has none.
+- Use the network, run other programs, or install anything. It prints the command that installs the tools. It has no dependencies of its own.
 
 Without a terminal, for example when an agent runs it, it shows the plan and writes nothing unless `--yes` is there.
 

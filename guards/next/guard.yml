@@ -1,0 +1,44 @@
+name: Guard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: In order
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run guard
+      - run: npm run build
+
+  # It never blocks. It says which guards a pull request touches, and whether it brings a test, so that a person looks.
+  touched:
+    name: Guards touched
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # The checkout is the merge of the pull request; HEAD^1 is the branch it goes to.
+      - run: |
+          git diff --name-only HEAD^1 -- '*eslint*' '*dependency-cruiser*' '*knip*' '*jscpd*' scripts/guard.mjs package.json tsconfig.json '*vitest*' '*next.config*' .gitignore .github/workflows .claude/settings.json |
+            while read -r file; do echo "::warning::This pull request changes $file, which can turn a guard off."; done
+          if git diff --name-only HEAD^1 -- '*.ts' '*.tsx' | grep -vE '\.(test|spec)\.|\.config\.|\.d\.ts$' | grep -q . &&
+            ! git diff --name-only HEAD^1 | grep -qE '\.(test|spec)\.'; then
+            echo "::warning::This pull request changes code and no test. If the behaviour changes, a test should say so."
+          fi
