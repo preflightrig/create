@@ -22,6 +22,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run guard
+      # If the build needs variables, give them invented values here with "env:", never a real secret.
       - run: npm run build
 
   # It never blocks. It says which guards a pull request touches, and whether it brings a test, so that a person looks.

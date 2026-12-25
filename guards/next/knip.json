@@ -1,7 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "{src/,}components/ui/*.tsx"
+    "{src/,}components/ui/*.tsx",
+    "{scripts,e2e}/**/*.{js,mjs,ts,mts}"
   ],
   "ignoreDependencies": [
     "server-only",
@@ -10,5 +11,9 @@
   ],
   "exclude": [
     "types"
+  ],
+  "ignore": [
+    ".claude/**",
+    "**/generated/**"
   ]
 }

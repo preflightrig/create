@@ -11,7 +11,11 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Without this, Testing Library does not clean the page between two tests.
+    globals: true,
+    // test.only would hide the others.
+    allowOnly: false,
     include: ["**/*.test.{ts,tsx}"],
-    exclude: ["**/node_modules/**", "**/.next/**", "**/.claude/**"],
+    exclude: ["**/node_modules/**", "**/.next/**", "**/.claude/**", "e2e/**"],
   },
 });

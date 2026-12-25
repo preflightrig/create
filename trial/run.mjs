@@ -25,7 +25,7 @@ await Promise.all([1, 2, 3, 4].map(async (n) => {
       const at = path.join(dir, place(file));
       before[at] = fs.existsSync(at) ? fs.readFileSync(at) : null;
       fs.mkdirSync(path.dirname(at), { recursive: true });
-      fs.writeFileSync(at, layout === "src" ? text : text.replace("../../../helpers", "../../helpers"));
+      fs.writeFileSync(at, layout === "src" ? text : text.replace("../../../", "../../"));
     }
     const { code, text } = await sh(dir, "npm run -s guard");
     let right = expect === "OK" || expect === null ? code === 0 : code === 1 && text.includes(expect);

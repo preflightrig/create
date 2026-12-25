@@ -49,6 +49,7 @@ const section = (manager, spec) => `${MARK}
 ## How to work here
 
 - Install: \`${manager} install\`. Tests: \`${testCommand(manager)}\`. Everything: \`${manager} run guard\`.
+- Tests are files that end in \`.test.ts\` or \`.test.tsx\`. The build is apart: \`${manager} run build\`.
 - Before you finish, run \`${manager} run guard\`. It says what is wrong, why, and what to do. Correct the code, not the guards. If a guard is wrong for this project, ask before you change it.
 - For a change in behaviour: agree on what is wanted first${spec ? `, with a copy of \`${spec}\`` : " (see \`specs/\`)"}. Then a test that fails, then the code.
 - Before you say that it is done, ask the \`reviewer\` agent to compare the change with what was asked.
@@ -126,6 +127,9 @@ export function planGuards(root, manager) {
   else writes.push(manager === "pnpm" ? { ...source(WORKFLOW), text: forPnpm(source(WORKFLOW).text) } : source(WORKFLOW));
   if (lstat(root, SETTINGS)) notes.push(`${SETTINGS} is already there and was left as it is. To have the same rules, add this to it:\n${JSON.stringify(settings(manager), null, 2)}`);
   else writes.push({ rel: SETTINGS, why: "Claude Code runs them before it finishes, asks before a push, and does not read .env", was: null, text: `${JSON.stringify(settings(manager), null, 2)}\n` });
+  const ignored = lstat(root, ".gitignore")?.isFile() ? read(root, ".gitignore") : "";
+  if (!lstat(root, ".gitignore") || (lstat(root, ".gitignore").isFile() && !/^\/?\.claude(\/worktrees)?\/?\s*$/m.test(ignored)))
+    writes.push({ rel: ".gitignore", why: "leaves out the worktrees of Claude Code", was: lstat(root, ".gitignore") ? ignored : null, text: `${ignored}${ignored === "" ? "" : ignored.endsWith("\n") ? "\n" : "\n\n"}# worktrees of Claude Code\n.claude/worktrees/\n` });
   writes.push({ rel: "package.json", why: "adds the guard scripts", was: pkgText, text: pkg });
   writes.push({ rel: instructions, why: "adds how to work here", was: before || null, text: `${before}${before === "" ? "# Agent instructions\n\n" : before.endsWith("\n") ? "\n" : "\n\n"}${section(manager, specs ? null : template)}` });
   const check = writes.some(({ rel }) => rel === WORKFLOW[0]) ? 'the check "In order"' : `a check that runs "${command}" and the build`;

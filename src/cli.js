@@ -55,7 +55,7 @@ async function guards({ done, taken, writes, notes, check, install, command }, {
     out(`It stopped before the end: ${err.code ?? err.message}. "git status" shows what was written.\n`);
     return 1;
   }
-  out(`Written. Now install the tools, and look:\n\n  ${install}\n  ${command}\n\nOne step is only yours. To protect the main branch: on GitHub, Settings > Rules >\nRulesets, require a pull request and ${check}. Without it, all of this can be skipped.\n\nTo undo it all before a commit: git restore package.json AGENTS.md, and delete the new files.\n`);
+  out(`Written. Now install the tools, and look:\n\n  ${install}\n  ${command}\n\nOne step is only yours. To protect the main branch: on GitHub, Settings > Rules >\nRulesets, require a pull request and ${check}. Without it, all of this can be skipped.\n\nTo undo it: delete the new files, and take out what was added to the files marked "change".\n`);
   return 0;
 }
 

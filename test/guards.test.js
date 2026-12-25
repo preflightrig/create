@@ -240,6 +240,14 @@ describe("guards for a new Next.js project", () => {
   test("says what is certain only on GitHub, and how to turn it on", () =>
     inRepo(NEXT, async ({ create }) => assert.match((await create(["--yes"])).out, /protect.*main[\s\S]*In order/i)));
 
+  test("git does not see the worktrees of Claude Code, once", async () => {
+    await inRepo({ ...NEXT, ".gitignore": "node_modules" }, async ({ create }) => assert.equal((await create(["--yes"])).files[".gitignore"], "node_modules\n\n# worktrees of Claude Code\n.claude/worktrees/\n"));
+    await inRepo({ ...NEXT, ".gitignore": ".claude/worktrees/\n" }, async ({ create }) => assert.equal((await create(["--yes"])).files[".gitignore"], ".claude/worktrees/\n"));
+  });
+
+  test("says that the build is not in the guard", () =>
+    inRepo(NEXT, async ({ create }) => assert.match((await create(["--yes"])).files["AGENTS.md"], /`npm run build`/)));
+
   test("the section for agents stays short", () =>
     inRepo({ ...NEXT, "AGENTS.md": null }, async ({ create }) => assert.ok((await create(["--yes"])).files["AGENTS.md"].split("\n").length <= 25)));
 });
@@ -291,6 +299,69 @@ describe("the hook, in a project where the guards already fail", () => {
       fs.writeFileSync(path.join(root, "a.txt"), "c\n");
       assert.equal(guard("--hook").status, 2);
     }));
+
+  const worktree = ({ root, git }) => {
+    git("worktree", "add", "-q", ".claude/worktrees/w", "-b", "w");
+    return fs.realpathSync(path.join(root, ".claude/worktrees/w"));
+  };
+  const hook = (root, input) => spawnSync(process.execPath, ["scripts/guard.mjs", "--hook"], { cwd: root, input: JSON.stringify(input), encoding: "utf8" });
+
+  test("a worktree inside the project does not hide a change", () =>
+    inProject(({ root, git, guard }) => {
+      worktree({ root, git });
+      guard("--start");
+      assert.equal(guard("--hook").status, 0);
+      fs.writeFileSync(path.join(root, "mine.txt"), "other\n");
+      assert.equal(guard("--hook").status, 2);
+    }));
+
+  test("an agent that works in a worktree is checked there", () =>
+    inProject(({ root, git, guard }) => {
+      const cwd = worktree({ root, git });
+      fs.mkdirSync(path.join(cwd, "node_modules/dependency-cruiser"), { recursive: true });
+      fs.writeFileSync(path.join(cwd, "package.json"), JSON.stringify({ scripts: { "guard:x": "node -e \"console.log('from the worktree');process.exit(1)\"" } }));
+      guard("--start");
+      const { status, stderr } = hook(root, { session_id: "w", cwd });
+      assert.equal(status, 2);
+      assert.match(stderr, /from the worktree/);
+    }));
+
+  test("it never runs the scripts of another repository", () =>
+    inProject(({ root }) =>
+      inProject(({ root: other }) => {
+        fs.writeFileSync(path.join(other, "package.json"), JSON.stringify({ scripts: { "guard:x": "node -e \"console.log('foreign');process.exit(1)\"" } }));
+        assert.doesNotMatch(hook(root, { session_id: "f", cwd: other }).stderr, /foreign/);
+      })));
+
+  test("without the tools it says so once, and does not let it pass in silence", () =>
+    inProject(({ root, guard }) => {
+      fs.rmSync(path.join(root, "node_modules"), { recursive: true });
+      guard("--start");
+      fs.writeFileSync(path.join(root, "a.txt"), "b\n");
+      assert.equal(guard("--hook").status, 2);
+      assert.equal(guard("--hook").status, 0);
+    }));
+
+  test("before the first commit it also sees a change", () =>
+    inProject(({ root, git, guard }) => {
+      fs.rmSync(path.join(root, ".git"), { recursive: true });
+      git("init", "-q");
+      git("add", "a.txt");
+      guard("--start");
+      assert.equal(guard("--hook").status, 0);
+      fs.writeFileSync(path.join(root, "a.txt"), "b\n");
+      git("add", "a.txt");
+      assert.equal(guard("--hook").status, 2);
+    }));
+
+  test("without git it stops the agent once, not for ever", () =>
+    inProject(({ root }) => {
+      fs.rmSync(path.join(root, ".git"), { recursive: true });
+      assert.equal(hook(root, { session_id: "n" }).status, 2);
+      assert.equal(hook(root, { session_id: "n", stop_hook_active: true }).status, 0);
+    }));
+
+  test("without input it checks", () => inProject(({ root }) => assert.equal(spawnSync(process.execPath, ["scripts/guard.mjs", "--hook"], { cwd: root, input: "" }).status, 2)));
 
   test("when it does not know how the session started, it checks", () => inProject(({ guard }) => assert.equal(guard("--hook", "unknown").status, 2)));
 });

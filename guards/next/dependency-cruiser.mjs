@@ -2,9 +2,14 @@
 const SRC = "^(src/)?";
 const PAGES = `${SRC}(app|components|hooks)/`;
 const DOOR = `${SRC}(server|lib)/db\\.[cm]?[jt]s$`;
-const DRIVERS = "postgres|pg|mysql|mysql2|mssql|mongodb|mongoose|better-sqlite3|kysely|bun:sqlite|@prisma/client|@libsql/client|@neondatabase/serverless|@planetscale/database|@vercel/postgres";
+const DRIVERS = "postgres|pg|mysql|mysql2|mssql|mongodb|mongoose|better-sqlite3|kysely|bun:sqlite|@prisma/client|@libsql/client|@neondatabase/serverless|@planetscale/database|@vercel/postgres|@prisma/orm-[^/]+";
+// The part of Drizzle that opens a connection. The rest of it only describes tables.
+const OPENS = "drizzle-orm/(postgres-js|node-postgres|neon-http|neon-serverless|vercel-postgres|better-sqlite3|libsql|mysql2|planetscale-serverless|pglite|bun-sql|bun-sqlite|sql-js|d1|aws-data-api|tidb-serverless|singlestore)";
+// Prisma writes its client here. Nobody edits it.
+const GENERATED = "(^|/)generated/";
+const PRISMA = "(^|/)generated/prisma/(client|index)\\.";
 // Programs that people run by hand, and the settings of the tools, are not the application.
-const NOT_THE_APP = "^node_modules/|^(scripts|drizzle|prisma|migrations)/|^[^/]+\\.config\\.[cm]?[jt]s$";
+const NOT_THE_APP = "^node_modules/|^(scripts|drizzle|prisma|migrations|e2e)/|^[^/]+\\.config\\.[cm]?[jt]s$";
 const TESTS = "\\.(test|spec)\\.[jt]sx?$";
 const GUIDE = "Source: Next.js guide, data-security.";
 
@@ -18,11 +23,24 @@ const guards = {
       { path: `${SRC}(components|hooks|lib|server|types)/` },
       { path: `${SRC}app/` },
     ),
+    // One rule for each kind: dependency-cruiser does not take expressions that are too long.
+    ...[
+      ["", `node_modules/(${DRIVERS})/|^(${DRIVERS})(/|$)|^(node:)?sqlite$`],
+      ["-drizzle", `(^|/)${OPENS}(/|$)`],
+      ["-prisma", PRISMA],
+    ].map(([kind, path]) =>
+      rule(
+        `one-door-to-the-database${kind}`,
+        `Only db.ts, in server/ or lib/, opens the database. Import what it exports, or add a function next to it. ${GUIDE}`,
+        { pathNot: `${NOT_THE_APP}|${DOOR}|${GENERATED}` },
+        { path, dependencyTypesNot: ["type-only"] },
+      ),
+    ),
     rule(
-      "one-door-to-the-database",
-      `Only db.ts, in server/ or lib/, opens the database. Import what it exports, or add a function next to it. ${GUIDE}`,
-      { pathNot: `${NOT_THE_APP}|${DOOR}` },
-      { path: `node_modules/(${DRIVERS})/|^(${DRIVERS})(/|$)|^(node:)?sqlite$` },
+      "the-app-does-not-use-scripts",
+      "What people run by hand is not part of the application. Move what you need to server/ or lib/, and import it from both.",
+      { pathNot: `${NOT_THE_APP}|${TESTS}` },
+      { path: "^(scripts|drizzle|prisma|migrations)/", pathNot: `${GENERATED}|schema` },
     ),
     rule(
       "queries-do-not-live-in-pages",
@@ -45,7 +63,7 @@ const guards = {
     rule(
       "no-cycles",
       "Two files that need each other cannot be changed apart. Move what both use to a third file, or join them. Relations between Drizzle tables go together in one file.",
-      { pathNot: NOT_THE_APP },
+      { pathNot: `${NOT_THE_APP}|${GENERATED}` },
       { circular: true },
     ),
   ],
@@ -54,13 +72,14 @@ const guards = {
       name: "data-stays-on-the-server",
       comment: `Start the file with import "server-only", so that the build fails if the browser would get it. ${GUIDE}`,
       severity: "error",
-      module: { path: `${SRC}server/|${DOOR}`, pathNot: `${TESTS}|/(types|errors|index)\\.ts$` },
+      // The tools of Drizzle read schema.ts outside Next.js, where that import fails.
+      module: { path: `${SRC}server/|${DOOR}|${SRC}lib/env\\.[cm]?[jt]s$`, pathNot: `${TESTS}|${GENERATED}|/(types|errors|schema)\\.ts$|/schema/` },
       to: { path: "node_modules/server-only/" },
     },
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "^(\\.next|out|build|coverage)/" },
+    exclude: { path: "^(\\.next|\\.claude|out|build|coverage)/" },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.json" },
     enhancedResolveOptions: { exportsFields: ["exports"], conditionNames: ["import", "require", "node", "default", "types"] },
