@@ -4,10 +4,12 @@ import project from "./eslint.config.mjs";
 const EXT = "{js,jsx,mjs,cjs,ts,tsx,mts,cts}";
 const CODE = [`**/*.${EXT}`];
 // Programs that people run by hand, and the settings of the tools, are not the application.
-const NOT_THE_APP = [`*.config.${EXT}`, "*.guard.mjs", ".*", "{scripts,drizzle,prisma,migrations}/**"];
+const NOT_THE_APP = [`*.config.${EXT}`, "*.guard.mjs", ".*", "{scripts,drizzle,prisma,migrations,e2e}/**"];
 const ENV = "Only server/, lib/env.ts and lib/db.ts read process.env. Add a function there that returns what you need. Source: Next.js guide, data-security.";
 
 const guards = [
+  // Copies of the project where agents work, and code that a tool writes.
+  { ignores: [".claude/**", "**/generated/**"] },
   ...project,
   {
     files: CODE,
@@ -17,13 +19,13 @@ const guards = [
     rules: {
       complexity: ["error", 30],
       "max-lines": ["error", { max: 500, skipBlankLines: true, skipComments: true }],
-      "@typescript-eslint/no-unused-vars": "error",
+      "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
       "@typescript-eslint/ban-ts-comment": ["error", { "ts-expect-error": true }],
     },
   },
   {
     files: CODE,
-    ignores: [...NOT_THE_APP, "{src/,}server/**", "{src/,}lib/{env,db}.*", "{src/,}instrumentation*.*", "**/*.{test,spec}.*"],
+    ignores: [...NOT_THE_APP, "{src/,}server/**", "!**/server/**/{types,errors,schema}.ts", `{src/,}lib/{env,db}.${EXT}`, "{src/,}instrumentation*.*", "**/*.{test,spec}.*"],
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -33,7 +35,7 @@ const guards = [
         { selector: "VariableDeclarator[init.name='process']", message: ENV },
         { selector: "MemberExpression[object.name='process'][computed=true]", message: ENV },
         { selector: "MemberExpression[object.name=/^(globalThis|global)$/][property.name='process']", message: ENV },
-        { selector: "MemberExpression[property.name=/^NEXT_PUBLIC_\\w*(SECRET|PRIVATE|PASSWORD|DATABASE)/]", message: "NEXT_PUBLIC_ sends this value to every browser. Take the prefix away and read it in server/." },
+        { selector: "MemberExpression[property.name=/^NEXT_PUBLIC_\\w*(SECRET|PRIVATE|PASSWORD|DATABASE|SERVICE_ROLE|ADMIN)/]", message: "NEXT_PUBLIC_ sends this value to every browser. Take the prefix away and read it in server/." },
       ],
       "no-restricted-imports": ["error", { paths: ["process", "node:process"].map((name) => ({ name, message: ENV })) }],
     },

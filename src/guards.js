@@ -22,8 +22,10 @@ const EXTRAS = [
   [".worktreeinclude", "worktreeinclude", "local settings for each new worktree"],
 ];
 const SETTINGS = ".claude/settings.json";
+// "bun test" runs Bun's own test runner, not the script.
+const testCommand = (manager) => (manager === "bun" ? "bun run test" : `${manager} test`);
 // Rules that hold whatever the model decides: https://code.claude.com/docs/en/best-practices
-const permissions = (manager) => ({ allow: [`Bash(${manager} run guard)`, `Bash(${manager} test)`], ask: ["Bash(git push *)"], deny: ["Read(.env*)", "Read(!.env.example)"] });
+const permissions = (manager) => ({ allow: [`Bash(${manager} run guard)`, `Bash(${testCommand(manager)})`], ask: ["Bash(git push *)"], deny: ["Read(.env*)", "Read(!.env.example)"] });
 const hook = (flag) => [{ hooks: [{ type: "command", command: `node "$CLAUDE_PROJECT_DIR/scripts/guard.mjs" ${flag}`, timeout: 120 }] }];
 const settings = (manager) => ({ permissions: permissions(manager), hooks: { SessionStart: hook("--start"), Stop: hook("--hook") } });
 // The versions the guards were tried with.
@@ -46,7 +48,8 @@ const MARK = "<!-- preflightrig:guard -->";
 const section = (manager, spec) => `${MARK}
 ## How to work here
 
-- Install: \`${manager} install\`. Tests: \`${manager} test\`. Everything: \`${manager} run guard\`.
+- Install: \`${manager} install\`. Tests: \`${testCommand(manager)}\`. Everything: \`${manager} run guard\`.
+- Tests are files that end in \`.test.ts\` or \`.test.tsx\`. The build is apart: \`${manager} run build\`.
 - Before you finish, run \`${manager} run guard\`. It says what is wrong, why, and what to do. Correct the code, not the guards. If a guard is wrong for this project, ask before you change it.
 - For a change in behaviour: agree on what is wanted first${spec ? `, with a copy of \`${spec}\`` : " (see \`specs/\`)"}. Then a test that fails, then the code.
 - Before you say that it is done, ask the \`reviewer\` agent to compare the change with what was asked.
@@ -54,6 +57,10 @@ const section = (manager, spec) => `${MARK}
 - Work on a branch, never on the main one.
 - The guards do not see who may do what. Check the user in every server action.
 `;
+
+/** The steps of the workflow that depend on the package manager. */
+const forPnpm = (text) =>
+  [["          cache: npm\n", ""], ["- run: npm ci\n", "- run: npm install -g pnpm@12\n      - run: pnpm install --frozen-lockfile\n"], ["- run: npm run guard\n", "- run: pnpm run guard\n"], ["- run: npm run build\n", "- run: pnpm run build\n"]].reduce((all, [from, to]) => all.replace(from, to), text);
 
 const lstat = (root, rel) => fs.lstatSync(path.join(root, rel), { throwIfNoEntry: false });
 const read = (root, rel) => fs.readFileSync(path.join(root, rel), "utf8");
@@ -87,7 +94,7 @@ export function isNext(root) {
 /**
  * What would be written, without writing it.
  * @returns {{unknown: string} | {taken: string[]} | {done: true} |
- *   {writes: {rel: string, text: string, why: string, was: string | null}[], notes: string[], install: string, command: string}}
+ *   {check: string, writes: {rel: string, text: string, why: string, was: string | null}[], notes: string[], install: string, command: string}}
  */
 export function planGuards(root, manager) {
   if (!["app", "src/app"].some((dir) => lstat(root, dir)?.isDirectory())) return { unknown: "it has no app/ folder, and the guards only know that one" };
@@ -110,19 +117,23 @@ export function planGuards(root, manager) {
   if (taken.length > 0) return { taken: [...new Set(taken)] };
 
   const notes = [];
-  const source = ([rel, name, why]) => ({ rel, why, was: null, text: fs.readFileSync(new URL(name, FROM), "utf8") });
+  const source = ([rel, name, why]) => ({ rel, why, was: null, text: fs.readFileSync(new URL(name, FROM), "utf8").replaceAll("\r\n", "\n") });
   const writes = files.map(source);
   for (const extra of EXTRAS) if (!lstat(root, extra[0])) writes.push(source(extra));
   const template = "specs/TEMPLATE.md";
   if (!specs) writes.push({ rel: template, why: "what is wanted, before it is built", was: null, text: SPEC_TEMPLATE });
-  if (manager !== "npm") notes.push("The workflow for GitHub is written for npm, so it was left out.");
+  if (!["npm", "pnpm"].includes(manager)) notes.push("The workflow for GitHub is written for npm and pnpm, so it was left out.");
   else if (lstat(root, WORKFLOW[0])) notes.push(`${WORKFLOW[0]} is already there and was left as it is.`);
-  else writes.push(source(WORKFLOW));
+  else writes.push(manager === "pnpm" ? { ...source(WORKFLOW), text: forPnpm(source(WORKFLOW).text) } : source(WORKFLOW));
   if (lstat(root, SETTINGS)) notes.push(`${SETTINGS} is already there and was left as it is. To have the same rules, add this to it:\n${JSON.stringify(settings(manager), null, 2)}`);
   else writes.push({ rel: SETTINGS, why: "Claude Code runs them before it finishes, asks before a push, and does not read .env", was: null, text: `${JSON.stringify(settings(manager), null, 2)}\n` });
+  const ignored = lstat(root, ".gitignore")?.isFile() ? read(root, ".gitignore") : "";
+  if (!lstat(root, ".gitignore") || (lstat(root, ".gitignore").isFile() && !/^\/?\.claude(\/worktrees)?\/?\s*$/m.test(ignored)))
+    writes.push({ rel: ".gitignore", why: "leaves out the worktrees of Claude Code", was: lstat(root, ".gitignore") ? ignored : null, text: `${ignored}${ignored === "" ? "" : ignored.endsWith("\n") ? "\n" : "\n\n"}# worktrees of Claude Code\n.claude/worktrees/\n` });
   writes.push({ rel: "package.json", why: "adds the guard scripts", was: pkgText, text: pkg });
   writes.push({ rel: instructions, why: "adds how to work here", was: before || null, text: `${before}${before === "" ? "# Agent instructions\n\n" : before.endsWith("\n") ? "\n" : "\n\n"}${section(manager, specs ? null : template)}` });
-  return { writes, notes, install: `${INSTALL[manager]} ${PACKAGES}${ownTests ? "" : ` ${TEST_PACKAGES}`}`, command };
+  const check = writes.some(({ rel }) => rel === WORKFLOW[0]) ? 'the check "In order"' : `a check that runs "${command}" and the build`;
+  return { writes, notes, check, install: `${INSTALL[manager]} ${PACKAGES}${ownTests ? "" : ` ${TEST_PACKAGES}`}`, command };
 }
 
 export function writeGuards(root, writes) {

@@ -371,5 +371,101 @@
       "src/components/note.test.tsx": "import { render, screen } from \"@testing-library/react\";\nimport { expect, test } from \"vitest\";\nimport { Note } from \"@/components/note\";\ntest(\"shows the text\", () => {\n  render(<Note text=\"hello\" />);\n  expect(screen.getByText(\"hello\")).toBeDefined();\n});\n",
       "src/server/orders.test.ts": "import { expect, test } from \"vitest\";\nimport * as orders from \"./orders\";\ntest(\"loads\", () => expect(Object.keys(orders).length).toBeGreaterThan(0));\n"
     }
+  },
+  "browser: env in server/index": {
+    "expect": "data-stays-on-the-server",
+    "files": {
+      "src/server/index.ts": "export const config = { key: process.env.STRIPE_SECRET_KEY };\n",
+      "src/app/users/page.tsx": "import { config } from \"@/server/index\";\nexport default function P() {\n  return <p>{config.key}</p>;\n}\n"
+    }
+  },
+  "browser: lib/env without server-only": {
+    "expect": "data-stays-on-the-server",
+    "files": {
+      "src/lib/env.ts": "export const key = process.env.STRIPE_SECRET_KEY;\n",
+      "src/app/users/page.tsx": "import { key } from \"@/lib/env\";\nexport default function P() {\n  return <p>{key}</p>;\n}\n"
+    }
+  },
+  "env: in server/errors, which has no server-only": {
+    "expect": "Only server/",
+    "files": {
+      "src/server/errors.ts": "export const key = process.env.STRIPE_SECRET_KEY;\n",
+      "src/app/users/page.tsx": "import { key } from \"@/server/errors\";\nexport default function P() {\n  return <p>{key}</p>;\n}\n"
+    }
+  },
+  "one door: driver of Drizzle": {
+    "expect": "one-door-to-the-database",
+    "files": {
+      "src/server/reports.ts": "import \"server-only\";\nimport { drizzle } from \"drizzle-orm/postgres-js\";\nexport const reports = drizzle(\"x\");\n"
+    }
+  },
+  "one door: through the prisma folder": {
+    "expect": "the-app-does-not-use-scripts",
+    "files": {
+      "src/../prisma/client.ts": "import postgres from \"postgres\";\nexport const sql = postgres(\"x\");\n",
+      "src/app/users/page.tsx": "import { sql } from \"../../../prisma/client\";\nexport default async function P() {\n  const r = await sql`select 1`;\n  return <p>{r.length}</p>;\n}\n"
+    }
+  },
+  "one door: a generated client in a page": {
+    "expect": "one-door-to-the-database",
+    "files": {
+      "src/lib/generated/prisma/client.ts": "export const PrismaClient = 1;\n",
+      "src/app/users/page.tsx": "import { PrismaClient } from \"@/lib/generated/prisma/client\";\nexport default function P() {\n  return <p>{PrismaClient}</p>;\n}\n"
+    }
+  },
+  "escape: public service role": {
+    "expect": "sends this value to every browser",
+    "files": {
+      "src/app/users/page.tsx": "export default function P() {\n  return <p>{process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY}</p>;\n}\n"
+    }
+  },
+  "tests: only one runs": {
+    "expect": "guard:tests",
+    "files": {
+      "src/lib/a.test.ts": "import { expect, test } from \"vitest\";\ntest.only(\"a\", () => expect(1).toBe(1));\ntest(\"b\", () => expect(1).toBe(2));\n"
+    }
+  },
+  "OK: two tests of the same component": {
+    "expect": "OK",
+    "files": {
+      "src/components/box.tsx": "export const Box = () => <input aria-label=\"name\" />;\n",
+      "src/components/box.test.tsx": "import { render, screen } from \"@testing-library/react\";\nimport { expect, test } from \"vitest\";\nimport { Box } from \"./box\";\ntest(\"a\", () => {\n  render(<Box />);\n  expect(screen.getByRole(\"textbox\")).toBeTruthy();\n});\ntest(\"b\", () => {\n  render(<Box />);\n  expect(screen.getByLabelText(\"name\")).toBeTruthy();\n});\n",
+      "src/app/users/page.tsx": "import { Box } from \"@/components/box\";\nexport default function P() {\n  return <Box />;\n}\n"
+    }
+  },
+  "OK: generated code": {
+    "expect": "OK",
+    "files": {
+      "src/lib/generated/prisma/client.ts": "/* eslint-disable */\n// @ts-nocheck\nexport const PrismaClient: any = 1;\nexport const other: any = 2;\n",
+      "src/server/users.ts": "import \"server-only\";\nimport type { PrismaClient } from \"@/lib/generated/prisma/client\";\nexport const users = (): (typeof PrismaClient)[] => [];\n",
+      "src/app/users/page.tsx": "import { users } from \"@/server/users\";\nexport default function P() {\n  return <p>{users().length}</p>;\n}\n"
+    }
+  },
+  "OK: tables without server-only": {
+    "expect": "OK",
+    "files": {
+      "src/server/schema.ts": "export const users = \"users\";\n",
+      "src/server/users.ts": "import \"server-only\";\nimport { users } from \"./schema\";\nexport const table = () => users;\n",
+      "src/app/users/page.tsx": "import { table } from \"@/server/users\";\nexport default function P() {\n  return <p>{table()}</p>;\n}\n"
+    }
+  },
+  "OK: a script that a person runs": {
+    "expect": "OK",
+    "files": {
+      "src/../scripts/seed.ts": "console.log(\"seed\", process.env.DATABASE_URL);\n"
+    }
+  },
+  "OK: settings of Playwright": {
+    "expect": "OK",
+    "files": {
+      "src/../e2e/global-setup.ts": "export default function setup() {\n  return process.env.BASE_URL;\n}\n"
+    }
+  },
+  "OK: a private field is taken out": {
+    "expect": "OK",
+    "files": {
+      "src/server/users.ts": "import \"server-only\";\nconst user = { name: \"a\", passwordHash: \"b\" };\nexport function publicUser() {\n  const { passwordHash: _passwordHash, ...rest } = user;\n  return rest;\n}\n",
+      "src/app/users/page.tsx": "import { publicUser } from \"@/server/users\";\nexport default function P() {\n  return <p>{publicUser().name}</p>;\n}\n"
+    }
   }
 }

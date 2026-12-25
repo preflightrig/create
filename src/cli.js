@@ -37,7 +37,7 @@ function create(root, rel, text) {
 }
 
 /** The guards of a Next.js project: one plan and one question. Returns the exit code. */
-async function guards({ done, taken, writes, notes, install, command }, { root, out, ask, yes }) {
+async function guards({ done, taken, writes, notes, check, install, command }, { root, out, ask, yes }) {
   if (done) return out("The guards are already here, so nothing was written.\n"), 0;
   if (taken) {
     out(`Nothing was written, because these are already here or are links:\n${taken.map((f) => `  ${f}\n`).join("")}Move them away, or add the guards by hand.\n`);
@@ -55,7 +55,7 @@ async function guards({ done, taken, writes, notes, install, command }, { root, 
     out(`It stopped before the end: ${err.code ?? err.message}. "git status" shows what was written.\n`);
     return 1;
   }
-  out(`Written. Now install the tools, and look:\n\n  ${install}\n  ${command}\n\nOne step is only yours. To protect the main branch: on GitHub, Settings > Rules >\nRulesets, require a pull request and the check "In order". Without it, all of this can be skipped.\n\nTo undo it all before a commit: git restore package.json AGENTS.md, and delete the new files.\n`);
+  out(`Written. Now install the tools, and look:\n\n  ${install}\n  ${command}\n\nOne step is only yours. To protect the main branch: on GitHub, Settings > Rules >\nRulesets, require a pull request and ${check}. Without it, all of this can be skipped.\n\nTo undo it: delete the new files, and take out what was added to the files marked "change".\n`);
   return 0;
 }
 
