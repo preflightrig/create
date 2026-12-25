@@ -240,6 +240,23 @@ describe("guards for a new Next.js project", () => {
   test("says what is certain only on GitHub, and how to turn it on", () =>
     inRepo(NEXT, async ({ create }) => assert.match((await create(["--yes"])).out, /protect.*main[\s\S]*In order/i)));
 
+  // Claude Code does not read AGENTS.md when there is a CLAUDE.md here or in a folder above.
+  test("Claude Code reads the instructions whatever is in the folders above", async () => {
+    await inRepo(NEXT, async ({ create }) => assert.equal((await create(["--yes"])).files["CLAUDE.md"], "@AGENTS.md\n"));
+    await inRepo({ ...NEXT, "CLAUDE.md": "Mine.\n\n@AGENTS.md\n" }, async ({ create }) => {
+      const { out, files } = await create(["--yes"]);
+      assert.equal(files["CLAUDE.md"], "Mine.\n\n@AGENTS.md\n");
+      assert.doesNotMatch(out, /Note:.*CLAUDE\.md/);
+    });
+  });
+
+  test("a CLAUDE.md that hides AGENTS.md is kept, and it says how to join them", () =>
+    inRepo({ ...NEXT, "CLAUDE.md": "Mine.\n" }, async ({ create }) => {
+      const { out, files } = await create(["--yes"]);
+      assert.equal(files["CLAUDE.md"], "Mine.\n");
+      assert.match(out, /Note:.*CLAUDE\.md[\s\S]*@AGENTS\.md/);
+    }));
+
   test("git does not see the worktrees of Claude Code, once", async () => {
     await inRepo({ ...NEXT, ".gitignore": "node_modules" }, async ({ create }) => assert.equal((await create(["--yes"])).files[".gitignore"], "node_modules\n\n# worktrees of Claude Code\n.claude/worktrees/\n"));
     await inRepo({ ...NEXT, ".gitignore": ".claude/worktrees/\n" }, async ({ create }) => assert.equal((await create(["--yes"])).files[".gitignore"], ".claude/worktrees/\n"));
