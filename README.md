@@ -48,3 +48,7 @@ Without a terminal, for example when an agent runs it, it shows the plan and wri
 [`npx preflightrig check`](https://github.com/preflightrig/cli) tells you whether what `AGENTS.md` says is true.
 
 Needs Node 20 or later. MIT licence. Made by [Gala Calero](https://galacalero.com).
+
+## Contributing
+
+It is open source (MIT), and agents are welcome. The best contribution is small: a case that the guards get wrong. See [CONTRIBUTING.md](CONTRIBUTING.md).

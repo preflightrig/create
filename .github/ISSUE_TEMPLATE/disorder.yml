@@ -1,0 +1,10 @@
+name: Disorder that passed
+description: The guards said "in order", and it was not
+labels: [missed]
+body:
+  - type: textarea
+    attributes: { label: The smallest code that shows it, description: "With the path of each file. No private code or keys.", render: tsx }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What went wrong because of it }
+    validations: { required: true }

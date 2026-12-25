@@ -17,7 +17,9 @@ const place = (file) => (layout === "src" ? file : file.replace("src/../", "").r
 let next = 0, wrong = 0;
 await Promise.all([1, 2, 3, 4].map(async (n) => {
   const dir = `${app}-${layout}-${n}`;
-  if (!fs.existsSync(dir)) await sh(path.dirname(app), `cp -cR ${app} ${dir}`);
+  // The copies are new each time, so that they have the guards of <app>.
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.cpSync(app, dir, { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE });
   while (next < cases.length) {
     const [name, { expect, files }] = cases[next++];
     const before = {};
