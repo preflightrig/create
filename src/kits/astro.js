@@ -5,15 +5,23 @@ export default {
   unknown(has) {
     if (!has("src/pages")?.isDirectory()) return "it has no src/pages/ folder, and the guards only know that one";
   },
-  files: [["scripts/site.mjs", "astro/site.mjs", "builds the site apart, and looks at what would be published"]],
+  files: [
+    ["eslint.guard.mjs", "astro/eslint.guard.mjs", "your ESLint rules, if you have them, and the ones that keep the order"],
+    ["knip.json", "astro/knip.json", "code that nobody uses"],
+    [".jscpd.json", "astro/jscpd.json", "code that is copied"],
+    ["scripts/site.mjs", "astro/site.mjs", "builds the site apart, and looks at what would be published"],
+  ],
   vitest: ["vitest.config.ts", "astro/vitest.config.ts", "the tests"],
   scripts: {
     "guard:types": "astro check --minimumFailingSeverity error --minimumSeverity error",
     "guard:site": "node scripts/site.mjs",
+    "guard:code": "eslint --config eslint.guard.mjs",
+    "guard:unused": "knip --config knip.json --no-config-hints",
+    "guard:copies": "jscpd . --config .jscpd.json",
     "guard:instructions": "preflightrig check --strict --no-animation",
   },
   // astro check does not work with TypeScript 7.
-  packages: "@astrojs/check@0.9.12 typescript@6.0.3 preflightrig@0.5.1",
+  packages: "@astrojs/check@0.9.12 typescript@6.0.3 eslint@10.17.0 eslint-plugin-astro@3.2.3 eslint-plugin-jsx-a11y-x@0.2.1 typescript-eslint@8.79.0 knip@6.58.0 jscpd@5.4.4 preflightrig@0.5.1",
   testPackages: "vitest@5.1.2",
   adapt: {
     "shared/guard.yml": [

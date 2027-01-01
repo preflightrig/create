@@ -30,7 +30,7 @@ describe("guards for a new Astro project", () => {
     const { code, out, read } = await create(STARTER);
     assert.equal(code, 0);
     assert.match(out, /in this Astro project/);
-    for (const f of ["scripts/guard.mjs", "scripts/site.mjs", "vitest.config.ts", ".claude/settings.json", ".claude/agents/reviewer.md", "specs/TEMPLATE.md"]) assert.ok(read(f), f);
+    for (const f of ["scripts/guard.mjs", "scripts/site.mjs", "eslint.guard.mjs", "knip.json", ".jscpd.json", "vitest.config.ts", ".claude/settings.json", ".claude/agents/reviewer.md", "specs/TEMPLATE.md"]) assert.ok(read(f), f);
     assert.ok(read("AGENTS.md").startsWith(STARTER["AGENTS.md"]));
     assert.equal(read("CLAUDE.md"), "@AGENTS.md\n");
     const { scripts } = JSON.parse(read("package.json"));
@@ -39,8 +39,8 @@ describe("guards for a new Astro project", () => {
 
   test("leaves nothing that is only for Next.js", async () => {
     const { out, read } = await create(STARTER);
-    for (const f of ["eslint.guard.mjs", ".dependency-cruiser.mjs"]) assert.equal(read(f), null);
-    for (const f of [".github/workflows/guard.yml", "AGENTS.md", "vitest.config.ts"]) assert.doesNotMatch(read(f), /next\.|Next\.js|server action/, f);
+    assert.equal(read(".dependency-cruiser.mjs"), null);
+    for (const f of [".github/workflows/guard.yml", "AGENTS.md", "vitest.config.ts", "eslint.guard.mjs"]) assert.doesNotMatch(read(f), /next\.|Next\.js|server action/, f);
     assert.doesNotMatch(out, /Next\.js/);
   });
 
@@ -57,6 +57,13 @@ describe("guards for a new Astro project", () => {
     assert.equal(code, 0);
     assert.match(out, /src\/pages/);
     assert.equal(read("scripts/guard.mjs"), null);
+  });
+
+  test("a cycle fails, and is not only a warning", async () => assert.equal(JSON.parse((await create(STARTER)).read("knip.json")).rules.cycles, "error"));
+
+  test("every program of the kit is out of the ESLint rules of the project", async () => {
+    const { read } = await create(STARTER);
+    assert.match(read("eslint.guard.mjs"), /ignores: \[.*"eslint\.guard\.mjs", "scripts\/\{guard,site\}\.mjs"\]/);
   });
 
   test("a second script with the same name stops it", async () => {

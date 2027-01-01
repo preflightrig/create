@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "{scripts,e2e}/**/*.{js,mjs,ts,mts}"
+  ],
+  "include": [
+    "files",
+    "dependencies",
+    "unlisted",
+    "unresolved",
+    "exports",
+    "duplicates",
+    "cycles"
+  ],
+  "ignore": [
+    ".claude/**"
+  ],
+  "rules": {
+    "cycles": "error"
+  }
+}

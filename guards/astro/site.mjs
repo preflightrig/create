@@ -1,3 +1,4 @@
+/* eslint-disable -- the rules of this project are for its own code */
 // Builds the site in a folder of its own, never in dist/, and looks at what would be published:
 // two files for one page, links and images that are not there, and secrets. It does not read .env.
 import { spawnSync } from "node:child_process";
