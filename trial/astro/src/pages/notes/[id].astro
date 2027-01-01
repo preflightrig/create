@@ -1,0 +1,15 @@
+---
+import { getCollection, render } from "astro:content";
+import type { GetStaticPaths } from "astro";
+import Page from "../../layouts/Page.astro";
+
+export const getStaticPaths = (async () =>
+  (await getCollection("notes")).map((note) => ({ params: { id: note.id }, props: { note } }))) satisfies GetStaticPaths;
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+---
+
+<Page title={note.data.title}>
+  <Content />
+</Page>

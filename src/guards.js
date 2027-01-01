@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { findSpecs } from "./find.js";
+import astro from "./kits/astro.js";
 import next from "./kits/next.js";
 import { OLD_DECISIONS, SPEC_TEMPLATE } from "./templates.js";
 
@@ -12,11 +13,14 @@ import { OLD_DECISIONS, SPEC_TEMPLATE } from "./templates.js";
  * name, dependency: how it is called, and the package that shows that a project uses it
  * unknown(has): why the guards do not fit this project, or nothing
  * files, vitest: [where it goes, the name in guards/, why]. If one is already there, nothing is written
+ * rivals: files of the project that do the work of one of ours. With one, nothing is written
  * scripts, packages, testPackages: what package.json gets, and the versions that were tried together
+ * adapt: words of the shared files that change, as { name: [[from, to]] }
  * lines(build): its own lines in the section for agents, as { tests, rules }
+ * docs: what to print about the documentation for agents, if there is one
  * blind: what its guards do not see
  */
-const KITS = [next];
+const KITS = [next, astro];
 /** Where the files of the kits are. */
 const FROM = new URL("../guards/", import.meta.url);
 const RUNNER = ["scripts/guard.mjs", "shared/guard.mjs", "runs them all"];
@@ -39,13 +43,13 @@ const INSTALL = { npm: "npm install -D --save-exact", pnpm: "pnpm add -D --save-
 const RUN = { guard: "node scripts/guard.mjs" };
 const MARK = "<!-- preflightrig:guard -->";
 
-const section = (manager, spec, { tests, rules }) => `${MARK}
+const section = (manager, { spec, folder }, { tests, rules }) => `${MARK}
 ## How to work here
 
 - Install: \`${manager} install\`. Tests: \`${testCommand(manager)}\`. Everything: \`${manager} run guard\`.
 ${tests}
 - Before you finish, run \`${manager} run guard\`. It says what is wrong, why, and what to do. Correct the code, not the guards. If a guard is wrong for this project, ask before you change it.
-- For a change in behaviour: agree on what is wanted first${spec ? `, with a copy of \`${spec}\`` : " (see \`specs/\`)"}. Then a test that fails, then the code.
+- For a change in behaviour: agree on what is wanted first${spec ? `, with a copy of \`${spec}\`` : ` (see \`${folder}/\`)`}. Then a test that fails, then the code.
 - Before you say that it is done, ask the \`reviewer\` agent to compare the change with what was asked.
 - Decide each rule of the business in one place, and call it from the others.
 ${OLD_DECISIONS.join("\n")}
@@ -103,7 +107,7 @@ export function planGuards(root, manager, kit) {
   const before = lstat(root, instructions)?.isFile() ? read(root, instructions) : "";
   if (before.includes(MARK)) return { done: true };
 
-  const taken = files.map(([rel]) => rel).filter((rel) => lstat(root, rel));
+  const taken = [...files.map(([rel]) => rel), ...(kit.rivals ?? [])].filter((rel) => lstat(root, rel));
   for (const [rel] of [...files, ...EXTRAS, WORKFLOW, [SETTINGS], ["specs/TEMPLATE.md"]]) if (blocked(root, rel)) taken.push(blocked(root, rel));
   if (lstat(root, instructions) && !lstat(root, instructions).isFile()) taken.push(instructions);
   const pkgText = read(root, "package.json");
@@ -112,7 +116,10 @@ export function planGuards(root, manager, kit) {
   if (taken.length > 0) return { taken: [...new Set(taken)] };
 
   const notes = [];
-  const source = ([rel, name, why]) => ({ rel, why, was: null, text: fs.readFileSync(new URL(name, FROM), "utf8").replaceAll("\r\n", "\n") });
+  const source = ([rel, name, why]) => {
+    const text = fs.readFileSync(new URL(name, FROM), "utf8").replaceAll("\r\n", "\n");
+    return { rel, why, was: null, text: (kit.adapt?.[name] ?? []).reduce((all, [from, to]) => all.replace(from, to), text) };
+  };
   const writes = files.map(source);
   for (const extra of EXTRAS) if (!lstat(root, extra[0])) writes.push(source(extra));
   const template = "specs/TEMPLATE.md";
@@ -126,7 +133,7 @@ export function planGuards(root, manager, kit) {
   if (!lstat(root, ".gitignore") || (lstat(root, ".gitignore").isFile() && !/^\/?\.claude(\/worktrees)?\/?\s*$/m.test(ignored)))
     writes.push({ rel: ".gitignore", why: "leaves out the worktrees of Claude Code", was: lstat(root, ".gitignore") ? ignored : null, text: `${ignored}${ignored === "" ? "" : ignored.endsWith("\n") ? "\n" : "\n\n"}# worktrees of Claude Code\n.claude/worktrees/\n` });
   writes.push({ rel: "package.json", why: "adds the guard scripts", was: pkgText, text: pkg });
-  writes.push({ rel: instructions, why: "adds how to work here", was: before || null, text: `${before}${before === "" ? "# Agent instructions\n\n" : before.endsWith("\n") ? "\n" : "\n\n"}${section(manager, specs ? null : template, kit.lines(`${manager} run build`))}` });
+  writes.push({ rel: instructions, why: "adds how to work here", was: before || null, text: `${before}${before === "" ? "# Agent instructions\n\n" : before.endsWith("\n") ? "\n" : "\n\n"}${section(manager, specs ? { folder: specs } : { spec: template }, kit.lines(`${manager} run build`))}` });
   // Without this, a CLAUDE.md in this folder or in one above makes Claude Code skip AGENTS.md.
   const claude = ["CLAUDE.md", ".claude/CLAUDE.md"].find((f) => lstat(root, f));
   if (instructions === "AGENTS.md" && !claude) writes.push({ rel: "CLAUDE.md", why: "makes Claude Code read AGENTS.md in every case", was: null, text: "@AGENTS.md\n" });

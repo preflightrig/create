@@ -1,0 +1,614 @@
+{
+ "types: a wrong type in a page": {
+  "expect": "guard:types failed",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst n: number = \"a\";\n---\n\n<Page title=\"X\"><p>{n}</p></Page>\n"
+  }
+ },
+ "types: a component without what it needs": {
+  "expect": "guard:types failed",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page><p>x</p></Page>\n"
+  }
+ },
+ "types: a wrong type in a .ts file": {
+  "expect": "guard:types failed",
+  "files": {
+   "src/lib/x.ts": "export const n: number = \"a\";\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { n } from \"../lib/x\";\n---\n\n<Page title=\"X\"><p>{n}</p></Page>\n"
+  }
+ },
+ "types: a name of Astro that is gone": {
+  "expect": "guard:types",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst all = await Astro.glob(\"../content/notes/*.md\");\n---\n\n<Page title=\"X\"><p>{all.length}</p></Page>\n"
+  }
+ },
+ "content: a note without a date": {
+  "expect": "guard:site",
+  "files": {
+   "src/content/notes/bad.md": "---\ntitle: Bad\n---\n\nx\n"
+  }
+ },
+ "build: an error when a page is made": {
+  "expect": "guard:site failed",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst first: string[] = [];\n---\n\n<Page title=\"X\"><p>{first[0]!.length}</p></Page>\n"
+  }
+ },
+ "address: two files for one page": {
+  "expect": "Two files make the same page",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p>1</p></Page>\n",
+   "src/pages/x/index.astro": "---\nimport Page from \"../../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p>2</p></Page>\n"
+  }
+ },
+ "address: a page and a dynamic route": {
+  "expect": "Two files make the same page",
+  "files": {
+   "src/pages/notes/first.astro": "---\nimport Page from \"../../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p>1</p></Page>\n"
+  }
+ },
+ "tests: one that fails": {
+  "expect": "guard:tests failed",
+  "files": {
+   "src/lib/x.test.ts": "import { expect, test } from \"vitest\";\nimport { day } from \"./dates\";\n\ntest(\"day\", () => expect(day(new Date(0))).toBe(\"x\"));\n"
+  }
+ },
+ "tests: only one runs": {
+  "expect": "guard:tests failed",
+  "files": {
+   "src/lib/x.test.ts": "import { expect, test } from \"vitest\";\nimport { day } from \"./dates\";\n\ntest.only(\"day\", () => expect(day(new Date(0))).toBe(\"1970-01-01\"));\n"
+  }
+ },
+ "instructions: a file that is not there": {
+  "expect": "guard:instructions failed",
+  "files": {
+   "docs/a.md": "x\n",
+   "AGENTS.md": "See `docs/gone.md`.\n"
+  }
+ },
+ "OK: a new page": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p>x</p></Page>\n"
+  }
+ },
+ "OK: a new note": {
+  "expect": "OK",
+  "files": {
+   "src/content/notes/third.md": "---\ntitle: Third\ndate: 2026-12-21\n---\n\nx\n"
+  }
+ },
+ "OK: a page in Markdown": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.md": "---\ntitle: X\n---\n\nx\n"
+  }
+ },
+ "OK: a page that answers with a redirect": {
+  "expect": "OK",
+  "files": {
+   "src/pages/old.astro": "---\nreturn Astro.redirect(\"/about/\");\n---\n"
+  }
+ },
+ "OK: a route with two parts": {
+  "expect": "OK",
+  "files": {
+   "src/pages/[lang]/[page].astro": "---\nimport Page from \"../../layouts/Page.astro\";\n\nexport const getStaticPaths = () => [{ params: { lang: \"es\", page: \"hola\" } }];\n\nconst { page } = Astro.params;\n---\n\n<Page title={page}>x</Page>\n"
+  }
+ },
+ "OK: a test of a component": {
+  "expect": "OK",
+  "files": {
+   "src/components/NoteLink.test.ts": "import { experimental_AstroContainer as AstroContainer } from \"astro/container\";\nimport { expect, test } from \"vitest\";\nimport Page from \"../layouts/Page.astro\";\n\ntest(\"the title is in the page\", async () => {\n  const container = await AstroContainer.create({ astroConfig: { site: \"https://example.com\" } });\n  expect(await container.renderToString(Page, { props: { title: \"Hello\" } })).toContain(\"<h1>Hello</h1>\");\n});\n"
+  }
+ },
+ "OK: a script for the browser": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><button id=\"b\">x</button><script>document.querySelector(\"#b\")?.addEventListener(\"click\", () => alert(\"x\"));</script></Page>\n"
+  }
+ },
+ "link: a page that is not there": {
+  "expect": "are not there",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/gone/\">x</a></Page>\n"
+  }
+ },
+ "link: an image that is not there": {
+  "expect": "are not there",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><img src=\"/gone.png\" alt=\"x\" /></Page>\n"
+  }
+ },
+ "link: in a note": {
+  "expect": "/notes/gone/",
+  "files": {
+   "src/content/notes/third.md": "---\ntitle: T\ndate: 2026-12-21\n---\n\n[x](/notes/gone/)\n"
+  }
+ },
+ "link: with other capital letters": {
+  "expect": "are not there",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/About/\">x</a></Page>\n"
+  }
+ },
+ "link: relative": {
+  "expect": "are not there",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"../gone\">x</a></Page>\n"
+  }
+ },
+ "link: without the base of the site": {
+  "expect": "/about/",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", base: \"/docs\" });\n"
+  }
+ },
+ "link: one image of a set": {
+  "expect": "are not there",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><img src=\"/favicon.svg\" srcset=\"/favicon.svg 1x, /gone.svg 2x\" alt=\"x\" /></Page>\n"
+  }
+ },
+ "secret: written in a page": {
+  "expect": "DB_PASSWORD is in x/index.html",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst key = import.meta.env.DB_PASSWORD;\n---\n\n<Page title=\"X\"><p data-k={key}>x</p></Page>\n"
+  }
+ },
+ "secret: through a file of lib": {
+  "expect": "API_KEY is in",
+  "files": {
+   "src/lib/key.ts": "const { API_KEY } = import.meta.env;\nexport const url = `https://example.com/?k=${API_KEY}`;\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { url } from \"../lib/key\";\n---\n\n<Page title=\"X\"><a href={url}>x</a></Page>\n"
+  }
+ },
+ "secret: in an address that answers data": {
+  "expect": "TOKEN is in x.json",
+  "files": {
+   "src/pages/x.json.ts": "export const GET = () => Response.json({ t: process.env.TOKEN ?? \"\" });\n"
+  }
+ },
+ "secret: declared in astro:env": {
+  "expect": "STRIPE_KEY is in",
+  "files": {
+   "astro.config.mjs": "import { defineConfig, envField } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", env: { schema: { STRIPE_KEY: envField.string({ context: \"server\", access: \"secret\", optional: true }) } } });\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { STRIPE_KEY } from \"astro:env/server\";\n---\n\n<Page title=\"X\"><p>{STRIPE_KEY}</p></Page>\n"
+  }
+ },
+ "OK: a secret that is only used": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst logged = import.meta.env.DB_PASSWORD ? \"yes\" : \"no\";\n---\n\n<Page title=\"X\"><p>{logged}</p></Page>\n"
+  }
+ },
+ "OK: a public variable": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst id = import.meta.env.PUBLIC_ID;\n---\n\n<Page title=\"X\"><p>{id}{import.meta.env.MODE}{import.meta.env.BASE_URL}</p></Page>\n"
+  }
+ },
+ "OK: links with a base": {
+  "expect": "OK",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", base: \"/docs\" });\n",
+   "src/layouts/Page.astro": "---\ninterface Props {\n  title: string;\n}\n\nconst { title } = Astro.props;\nconst base = import.meta.env.BASE_URL.replace(/\\/$/, \"\");\n---\n\n<html lang=\"en\"><head><link rel=\"icon\" href={`${base}/favicon.svg`} /><title>{title}</title><style>p { color: red }</style></head><body><a href={`${base}/`}>h</a><a href={base}>h</a></body></html>\n",
+   "src/components/NoteLink.astro": "---\nimport type { CollectionEntry } from \"astro:content\";\nimport { day } from \"../lib/dates\";\n\ninterface Props {\n  note: CollectionEntry<\"notes\">;\n}\n\nconst { note } = Astro.props;\n---\n\n<a href={`/docs/notes/${note.id}/`}>{day(note.data.date)}</a>\n"
+  }
+ },
+ "OK: pages as files, without a slash": {
+  "expect": "OK",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", trailingSlash: \"never\", build: { format: \"file\" } });\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/about\">x</a><a href=\"/notes/first\">x</a><a href=\"about\">x</a><a href=\"./notes/first\">x</a></Page>\n"
+  }
+ },
+ "OK: links to other places": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"https://example.org/gone\">x</a><a href=\"mailto:a@example.com\">x</a><a href=\"tel:+1\">x</a><a href=\"//example.org/x\">x</a><a href=\"#top\">x</a><a href=\"/about/?a=1&b=2#x\">x</a></Page>\n"
+  }
+ },
+ "OK: a link that the host sends to another place": {
+  "expect": "OK",
+  "files": {
+   "public/_redirects": "/old/* /about/ 301\n/gone /about/\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/old/a/\">x</a><a href=\"/gone/\">x</a></Page>\n"
+  }
+ },
+ "OK: a redirect of the configuration": {
+  "expect": "OK",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", redirects: { \"/old\": \"/about/\" } });\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/old/\">x</a></Page>\n"
+  }
+ },
+ "OK: code that talks about links": {
+  "expect": "OK",
+  "files": {
+   "src/content/notes/third.md": "---\ntitle: T\ndate: 2026-12-21\n---\n\nWrite `<a href=\"/gone/\">`.\n\n```html\n<img src=\"/gone.png\">\n```\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><script is:inline>const a = '<a href=\"/gone/\">x</a>'; console.log(a);</script></Page>\n"
+  }
+ },
+ "OK: a name with spaces and accents": {
+  "expect": "OK",
+  "files": {
+   "public/una imágen.svg": "<svg/>\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><img src=\"/una%20im%C3%A1gen.svg\" alt=\"x\" /><img src=\"/una imágen.svg\" alt=\"x\" /></Page>\n"
+  }
+ },
+ "unused: a component": {
+  "expect": "src/components/Dead.astro",
+  "files": {
+   "src/components/Dead.astro": "<p>x</p>\n"
+  }
+ },
+ "unused: a function in a used file": {
+  "expect": "dead",
+  "files": {
+   "src/lib/x.ts": "export const used = 1;\nexport const dead = 2;\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { used } from \"../lib/x\";\n---\n\n<Page title=\"X\"><p>{used}</p></Page>\n"
+  }
+ },
+ "unused: a package": {
+  "expect": "guard:unused failed",
+  "files": {
+   "src/lib/x.ts": "import { z } from \"zod-not-here\";\nexport const used = z;\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { used } from \"../lib/x\";\n---\n\n<Page title=\"X\"><p>{String(used)}</p></Page>\n"
+  }
+ },
+ "cycle: two components": {
+  "expect": "ircular",
+  "files": {
+   "src/components/A.astro": "---\nimport B from \"./B.astro\";\n\ninterface Props {\n  n: number;\n}\n\nconst { n } = Astro.props;\n---\n\n{n > 0 && <B n={n - 1} />}\n",
+   "src/components/B.astro": "---\nimport A from \"./A.astro\";\n\ninterface Props {\n  n: number;\n}\n\nconst { n } = Astro.props;\n---\n\n<p>{n}</p><A n={n} />\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport A from \"../components/A.astro\";\n---\n\n<Page title=\"X\"><A n={1} /></Page>\n"
+  }
+ },
+ "copy: a component": {
+  "expect": "guard:copies failed",
+  "files": {
+   "src/components/Card.astro": "---\ninterface Props {\n  name: string;\n  price: number;\n}\n\nconst { name, price } = Astro.props;\nconst euros = new Intl.NumberFormat(\"es-ES\", { style: \"currency\", currency: \"EUR\" }).format(price / 100);\nconst short = name.length > 40 ? `${name.slice(0, 40)}…` : name;\n---\n\n<article class=\"card\">\n  <h2>{short}</h2>\n  <p class=\"price\">{euros}</p>\n  <a href=\"/about/\">Read more</a>\n</article>\n",
+   "src/components/Box.astro": "---\ninterface Props {\n  name: string;\n  price: number;\n}\n\nconst { name, price } = Astro.props;\nconst euros = new Intl.NumberFormat(\"es-ES\", { style: \"currency\", currency: \"EUR\" }).format(price / 100);\nconst short = name.length > 40 ? `${name.slice(0, 40)}…` : name;\n---\n\n<article class=\"card\">\n  <h2>{short}</h2>\n  <p class=\"price\">{euros}</p>\n  <a href=\"/about/\">Read more</a>\n</article>\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport Box from \"../components/Box.astro\";\nimport Card from \"../components/Card.astro\";\n---\n\n<Page title=\"X\"><Box name=\"a\" price={1} /><Card name=\"a\" price={1} /></Page>\n"
+  }
+ },
+ "copy: a function": {
+  "expect": "guard:copies failed",
+  "files": {
+   "src/lib/a.ts": "export function a(rows: { amount: number; paid: boolean; country: string }[]): number {\n  const open = rows.filter((row) => !row.paid && row.country !== \"XX\");\n  const net = open.reduce((sum, row) => sum + row.amount, 0);\n  const tax = open.reduce((sum, row) => sum + (row.country === \"ES\" ? row.amount * 0.21 : 0), 0);\n  return Math.round((net + tax) * 100) / 100;\n}\n",
+   "src/lib/b.ts": "export function b(rows: { amount: number; paid: boolean; country: string }[]): number {\n  const open = rows.filter((row) => !row.paid && row.country !== \"XX\");\n  const net = open.reduce((sum, row) => sum + row.amount, 0);\n  const tax = open.reduce((sum, row) => sum + (row.country === \"ES\" ? row.amount * 0.21 : 0), 0);\n  return Math.round((net + tax) * 100) / 100;\n}\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { a } from \"../lib/a\";\nimport { b } from \"../lib/b\";\n---\n\n<Page title=\"X\"><p>{a([]) + b([])}</p></Page>\n"
+  }
+ },
+ "import: a component takes from a page": {
+  "expect": "does not know pages",
+  "files": {
+   "src/pages/_price.ts": "export const price = 1;\n",
+   "src/components/X.astro": "---\nimport { price } from \"../pages/_price\";\n---\n\n<p>{price}</p>\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport X from \"../components/X.astro\";\n---\n\n<Page title=\"X\"><X /></Page>\n"
+  }
+ },
+ "import: lib takes from a page, again exported": {
+  "expect": "does not know pages",
+  "files": {
+   "src/pages/_price.ts": "export const price = 1;\n",
+   "src/lib/x.ts": "export { price } from \"../pages/_price\";\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { price } from \"../lib/x\";\n---\n\n<Page title=\"X\"><p>{price}</p></Page>\n"
+  }
+ },
+ "types: any": {
+  "expect": "no-explicit-any",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst a: any = 1;\n---\n\n<Page title=\"X\"><p>{a}</p></Page>\n"
+  }
+ },
+ "types: ts-ignore": {
+  "expect": "ban-ts-comment",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n// @ts-ignore\nconst a: string = 1;\n---\n\n<Page title=\"X\"><p>{a}</p></Page>\n"
+  }
+ },
+ "types: ts-nocheck": {
+  "expect": "ban-ts-comment",
+  "files": {
+   "src/lib/x.ts": "// @ts-nocheck\nexport const a: string = 1;\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { a } from \"../lib/x\";\n---\n\n<Page title=\"X\"><p>{a}</p></Page>\n"
+  }
+ },
+ "image: without alt": {
+  "expect": "alt-text",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><img src=\"/favicon.svg\" /></Page>\n"
+  }
+ },
+ "escape: eslint-disable": {
+  "expect": "no-explicit-any",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n// eslint-disable-next-line\nconst a: any = 1;\n---\n\n<Page title=\"X\"><p>{a}</p></Page>\n"
+  }
+ },
+ "escape: a public name for a secret": {
+  "expect": "PUBLIC_ sends",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst a = import.meta.env.PUBLIC_DB_PASSWORD;\n---\n\n<Page title=\"X\"><p>{a}</p></Page>\n"
+  }
+ },
+ "OK: a folder of components that is called pages": {
+  "expect": "OK",
+  "files": {
+   "src/components/pages/Hero.astro": "<p>x</p>\n",
+   "src/components/Top.astro": "---\nimport Hero from \"./pages/Hero.astro\";\n---\n\n<Hero />\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport Top from \"../components/Top.astro\";\n---\n\n<Page title=\"X\"><Top /></Page>\n"
+  }
+ },
+ "OK: a page takes from a piece of its own": {
+  "expect": "OK",
+  "files": {
+   "src/pages/_price.ts": "export const price = 1;\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { price } from \"./_price\";\n---\n\n<Page title=\"X\"><p>{price}</p></Page>\n"
+  }
+ },
+ "OK: a pasted snippet": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><script is:inline>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag(\"js\", new Date());</script></Page>\n"
+  }
+ },
+ "OK: the reference to the types of Astro": {
+  "expect": "OK",
+  "files": {
+   "src/env.d.ts": "/// <reference path=\"../.astro/types.d.ts\" />\n/// <reference types=\"astro/client\" />\n"
+  }
+ },
+ "OK: ts-expect-error with a reason": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n// @ts-expect-error the types of this value are wrong\nconst a: string = 1;\n---\n\n<Page title=\"X\"><p>{a}</p></Page>\n"
+  }
+ },
+ "OK: structured data": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst data = { \"@type\": \"WebSite\" };\n---\n\n<Page title=\"X\"><script is:inline type=\"application/ld+json\" set:html={JSON.stringify(data)} /></Page>\n"
+  }
+ },
+ "OK: an image that only decorates": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><img src=\"/favicon.svg\" alt=\"\" /></Page>\n"
+  }
+ },
+ "OK: a public key": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst key = import.meta.env.PUBLIC_MAPS_KEY;\n---\n\n<Page title=\"X\"><p>{key}</p></Page>\n"
+  }
+ },
+ "OK: a program that a person runs": {
+  "expect": "OK",
+  "files": {
+   "scripts/seed.mjs": "console.log(\"x\");\n"
+  }
+ },
+ "OK: styles and a script in a component": {
+  "expect": "OK",
+  "files": {
+   "src/components/Menu.astro": "<button class=\"menu\">x</button>\n\n<script>\n  import { day } from \"../lib/dates\";\n  const button = document.querySelector<HTMLButtonElement>(\".menu\");\n  button?.addEventListener(\"click\", () => console.log(day(new Date())));\n</script>\n\n<style>\n  .menu { color: red; }\n</style>\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport Menu from \"../components/Menu.astro\";\n---\n\n<Page title=\"X\"><Menu /></Page>\n"
+  }
+ },
+ "secret: another name for env": {
+  "expect": "DB_PASSWORD is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst env = import.meta.env;\nconst k = env.DB_PASSWORD;\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: with a type": {
+  "expect": "DB_PASSWORD is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst k = (import.meta.env as Record<string, string>).DB_PASSWORD;\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: with a question mark": {
+  "expect": "DB_PASSWORD is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst k = import.meta.env?.DB_PASSWORD;\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: by a name in a constant": {
+  "expect": "DB_PASSWORD is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst name = \"DB_PASSWORD\";\nconst k = import.meta.env[name];\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: env of node:process": {
+  "expect": "DB_PASSWORD is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { env } from \"node:process\";\nconst k = env.DB_PASSWORD;\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: a token of GitHub": {
+  "expect": "GITHUB_TOKEN is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst k = import.meta.env.GITHUB_TOKEN;\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: next to a variable that asks for a shape": {
+  "expect": "API_KEY is in",
+  "files": {
+   "astro.config.mjs": "import { defineConfig, envField } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", env: { schema: { PAY_KEY: envField.string({ context: \"server\", access: \"secret\", startsWith: \"sk_\", optional: true }) } } });\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { PAY_KEY } from \"astro:env/server\";\nconst k = import.meta.env.API_KEY;\n---\n\n<Page title=\"X\"><p data-k={k}>{PAY_KEY ? 1 : 2}</p></Page>\n"
+  }
+ },
+ "address: a file of public over a page": {
+  "expect": "Two files make the same page",
+  "files": {
+   "public/about/index.html": "<p>x</p>\n"
+  }
+ },
+ "address: a redirect over a page": {
+  "expect": "Two files make the same page",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", redirects: { \"/about\": \"/\" } });\n"
+  }
+ },
+ "import: a component takes from a page, by an alias": {
+  "expect": "does not know pages",
+  "files": {
+   "tsconfig.json": "{\n  \"extends\": \"astro/tsconfigs/strict\",\n  \"include\": [\".astro/types.d.ts\", \"**/*\"],\n  \"exclude\": [\"dist\"],\n  \"compilerOptions\": { \"paths\": { \"@pages/*\": [\"./src/pages/*\"] } }\n}\n",
+   "src/pages/_price.ts": "export const price = 1;\n",
+   "src/components/X.astro": "---\nimport { price } from \"@pages/_price\";\n---\n\n<p>{price}</p>\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport X from \"../components/X.astro\";\n---\n\n<Page title=\"X\"><X /></Page>\n"
+  }
+ },
+ "OK: the address of the site comes from a variable": {
+  "expect": "OK",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: process.env.SITE_URL ?? \"https://example.com\", base: process.env.BASE_PATH ?? \"/\" });\n"
+  }
+ },
+ "OK: a fact that the host gives": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst at = import.meta.env.CF_PAGES_COMMIT_SHA ?? \"local\";\nconst MAX_ITEMS = 3;\n---\n\n<Page title=\"X\"><p>{at}{MAX_ITEMS}</p></Page>\n"
+  }
+ },
+ "OK: a font that a style sheet imports": {
+  "expect": "OK",
+  "packages": {
+   "@fontsource/trial": "5.0.0"
+  },
+  "files": {
+   "node_modules/@fontsource/trial/package.json": "{ \"name\": \"@fontsource/trial\", \"version\": \"5.0.0\" }\n",
+   "node_modules/@fontsource/trial/400.css": "body { font-family: serif }\n",
+   "src/styles/fonts.css": "@import \"@fontsource/trial/400.css\";\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport \"../styles/fonts.css\";\n---\n\n<Page title=\"X\"><p>x</p></Page>\n"
+  }
+ },
+ "OK: a font that the style of a page imports": {
+  "expect": "OK",
+  "packages": {
+   "@fontsource/trial": "5.0.0"
+  },
+  "files": {
+   "node_modules/@fontsource/trial/package.json": "{ \"name\": \"@fontsource/trial\", \"version\": \"5.0.0\" }\n",
+   "node_modules/@fontsource/trial/400.css": "body { font-family: serif }\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p>x</p></Page>\n\n<style is:global>\n  @import \"@fontsource/trial/400.css\";\n</style>\n"
+  }
+ },
+ "unused: a font that nobody imports": {
+  "expect": "@fontsource/trial",
+  "packages": {
+   "@fontsource/trial": "5.0.0"
+  },
+  "files": {
+   "node_modules/@fontsource/trial/package.json": "{ \"name\": \"@fontsource/trial\", \"version\": \"5.0.0\" }\n",
+   "node_modules/@fontsource/trial/400.css": "body { font-family: serif }\n"
+  }
+ },
+ "OK: a package of icons, which are used by name": {
+  "expect": "OK",
+  "packages": {
+   "@iconify-json/trial": "1.0.0"
+  },
+  "files": {
+   "node_modules/@iconify-json/trial/package.json": "{ \"name\": \"@iconify-json/trial\", \"version\": \"1.0.0\" }\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p data-icon=\"trial:home\">x</p></Page>\n"
+  }
+ },
+ "OK: a style sheet of public/ that a page links": {
+  "expect": "OK",
+  "files": {
+   "public/extra.css": "p { margin: 0 }\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><link rel=\"stylesheet\" href=\"/extra.css\" /><p>x</p></Page>\n"
+  }
+ },
+ "OK: a test of a page that makes data": {
+  "expect": "OK",
+  "files": {
+   "src/lib/notes.test.ts": "import { expect, test } from \"vitest\";\nimport { GET } from \"../pages/notes.json\";\n\ntest(\"there is an answer\", () => expect(typeof GET).toBe(\"function\"));\n"
+  }
+ },
+ "OK: a comment that turns off a rule that is not here": {
+  "expect": "OK",
+  "files": {
+   "src/lib/x.ts": "// eslint-disable-next-line react-hooks/exhaustive-deps\nexport const two = 2;\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { two } from \"../lib/x\";\n---\n\n<Page title=\"X\"><p>{two}</p></Page>\n",
+   "scripts/tool.config.mjs": "// eslint-disable-next-line @typescript-eslint/no-unsafe-call\nconsole.log(1);\n"
+  }
+ },
+ "OK: code that a page shows, with links in it": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst code = '<link href=\"gone.css\" /><a href=\"/gone/\">x</a>';\n---\n\n<Page title=\"X\"><button data-code={code}>Copy</button><pre>{code}</pre></Page>\n"
+  }
+ },
+ "link: after an attribute with code in it": {
+  "expect": "/gone/",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst code = '<b title=\"x\">';\n---\n\n<Page title=\"X\"><a data-code={code} href=\"/gone/\">x</a></Page>\n"
+  }
+ },
+ "unused: a package of icons that nobody asks for": {
+  "expect": "@iconify-json/other",
+  "packages": {
+   "@iconify-json/other": "1.0.0"
+  },
+  "files": {
+   "node_modules/@iconify-json/other/package.json": "{ \"name\": \"@iconify-json/other\", \"version\": \"1.0.0\" }\n"
+  }
+ },
+ "OK: data for the browser, written as JSON": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><script type=\"speculationrules\" is:inline>\n  {\"prefetch\":[{\"where\":{\"href_matches\":\"/*\"},\"eagerness\":\"moderate\"}]}\n</script>\n<script type=\"application/ld+json\" is:inline>\n  {\"@context\":\"https://schema.org\",\"@type\":\"WebSite\"}\n</script><p>x</p></Page>\n"
+  }
+ },
+ "code: a wrong script in a page": {
+  "expect": "Parsing error",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><script type=\"module\">\n  const = 1;\n</script><p>x</p></Page>\n"
+  }
+ },
+ "OK: a module that an integration makes": {
+  "expect": "OK",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nconst words = { name: \"words\", resolveId: (id) => (id === \"words:config\" ? id : undefined), load: (id) => (id === \"words:config\" ? \"export const word = 1;\" : undefined) };\n\nexport default defineConfig({ site: \"https://example.com\", vite: { plugins: [words] } });\n",
+   "src/words.d.ts": "declare module \"words:config\" {\n  export const word: number;\n}\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { word } from \"words:config\";\n---\n\n<Page title=\"X\"><p>{word}</p></Page>\n"
+  }
+ },
+ "OK: functions of the host, and what they answer": {
+  "expect": "OK",
+  "files": {
+   "functions/api/hello.js": "export const onRequest = () => new Response(\"x\");\n",
+   "functions/media/[[path]].js": "export const onRequest = () => new Response(\"x\");\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/api/hello\">x</a><img src=\"/media/a.webp\" alt=\"\" /></Page>\n"
+  }
+ },
+ "link: a page that no function answers": {
+  "expect": "/other/a.webp",
+  "files": {
+   "functions/media/[[path]].js": "export const onRequest = () => new Response(\"x\");\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><img src=\"/other/a.webp\" alt=\"\" /></Page>\n"
+  }
+ },
+ "OK: the type of what a page answers": {
+  "expect": "OK",
+  "files": {
+   "src/pages/y.json.ts": "export type Entry = { name: string };\n\nexport const GET = () => Response.json([{ name: \"y\" } satisfies Entry]);\n",
+   "src/lib/name.ts": "import type { Entry } from \"../pages/y.json\";\n\nexport const nameOf = (entry: Entry) => entry.name;\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { nameOf } from \"../lib/name\";\n---\n\n<Page title=\"X\"><p>{nameOf({ name: \"x\" })}</p></Page>\n"
+  }
+ },
+ "OK: a program of public/ that a page links": {
+  "expect": "OK",
+  "files": {
+   "public/extra.js": "console.log(1);\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><script is:inline src=\"/extra.js\"></script><p>x</p></Page>\n"
+  }
+ }
+}

@@ -51,7 +51,7 @@ const run = (name) =>
     let text = "";
     const child = spawn(scripts[name], {
       shell: true,
-      env: { ...process.env, PATH: `${process.cwd()}/node_modules/.bin${process.platform === "win32" ? ";" : ":"}${process.env.PATH}`, NO_COLOR: "1", NEXT_TELEMETRY_DISABLED: "1" },
+      env: { ...process.env, PATH: `${process.cwd()}/node_modules/.bin${process.platform === "win32" ? ";" : ":"}${process.env.PATH}`, NO_COLOR: "1", NEXT_TELEMETRY_DISABLED: "1", ASTRO_TELEMETRY_DISABLED: "1" },
     });
     child.stdout.on("data", (part) => (text += part));
     child.stderr.on("data", (part) => (text += part));
@@ -81,11 +81,13 @@ if (START) {
   if (!existsSync(file)) writeFileSync(file, state() ?? "");
 } else if (HOOK && unchanged()) {
   // This session only read or answered, or it leaves to the person what it was told.
-} else if (existsSync("node_modules/dependency-cruiser")) {
+} else if (existsSync("node_modules/preflightrig")) {
   const results = await Promise.all(Object.keys(scripts).filter((name) => name.startsWith("guard:")).map(run));
   const failed = results.filter(({ code }) => code !== 0);
+  // What a guard could not look at is said, also when nothing fails.
+  for (const { text } of results) for (const line of text.match(/^Not checked: .*$/gm) ?? []) console.error(line);
   for (const { name, text } of failed) console.error(`== ${name}\n${text.trim()}\n${HINTS[name] ? `${HINTS[name]}\n` : ""}`);
-  if (failed.length === 0) console.error("guard: in order. The build is apart.");
+  if (failed.length === 0) console.error(`guard: in order.${scripts["guard:site"] ? "" : " The build is apart."}`);
   else {
     console.error(`guard: ${failed.map(({ name }) => name).join(", ")} failed. Correct the code, not the guards.`);
     console.error("Correct only what your own change caused. Do not delete or change work that you did not make in this session: say what you found, leave it to the person, and finish.");

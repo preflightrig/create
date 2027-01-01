@@ -1,19 +1,19 @@
-// node run.mjs <app> <src|root> [filter]: every case, in copies of <app> made beside it, against its expected answer.
+// node run.mjs <app> <src|root|astro> [filter]: every case, in copies of <app> made beside it, against its expected answer.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
 const [app, layout, filter = ""] = process.argv.slice(2);
-const cases = Object.entries(JSON.parse(fs.readFileSync(new URL("cases.json", import.meta.url), "utf8"))).filter(([name]) => name.includes(filter));
+const cases = Object.entries(JSON.parse(fs.readFileSync(new URL(layout === "astro" ? "cases-astro.json" : "cases.json", import.meta.url), "utf8"))).filter(([name]) => name.includes(filter));
 const sh = (cwd, command) =>
   new Promise((done) => {
     let text = "";
-    const child = spawn(command, { cwd, shell: true, env: { ...process.env, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x", NEXT_TELEMETRY_DISABLED: "1" } });
+    const child = spawn(command, { cwd, shell: true, env: { ...process.env, DATABASE_URL: "postgres://x:x@127.0.0.1:1/x", NEXT_TELEMETRY_DISABLED: "1", ASTRO_TELEMETRY_DISABLED: "1" } });
     child.stdout.on("data", (part) => (text += part));
     child.stderr.on("data", (part) => (text += part));
     child.on("close", (code) => done({ code, text }));
   });
-const place = (file) => (layout === "src" ? file : file.replace("src/../", "").replace(/^src\//, ""));
+const place = (file) => (layout !== "root" ? file : file.replace("src/../", "").replace(/^src\//, ""));
 let next = 0, wrong = 0;
 await Promise.all([1, 2, 3, 4].map(async (n) => {
   const dir = `${app}-${layout}-${n}`;
@@ -21,13 +21,18 @@ await Promise.all([1, 2, 3, 4].map(async (n) => {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.cpSync(app, dir, { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE });
   while (next < cases.length) {
-    const [name, { expect, files }] = cases[next++];
+    const [name, { expect, files, packages }] = cases[next++];
     const before = {};
+    // Packages that the project declares. What they bring is in <files>, under node_modules/.
+    if (packages) {
+      const json = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+      files["package.json"] = JSON.stringify({ ...json, dependencies: { ...json.dependencies, ...packages } });
+    }
     for (const [file, text] of Object.entries(files)) {
       const at = path.join(dir, place(file));
       before[at] = fs.existsSync(at) ? fs.readFileSync(at) : null;
       fs.mkdirSync(path.dirname(at), { recursive: true });
-      fs.writeFileSync(at, layout === "src" ? text : text.replace("../../../", "../../"));
+      fs.writeFileSync(at, layout !== "root" ? text : text.replace("../../../", "../../"));
     }
     const { code, text } = await sh(dir, "npm run -s guard");
     let right = expect === "OK" || expect === null ? code === 0 : code === 1 && text.includes(expect);

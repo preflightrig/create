@@ -10,7 +10,7 @@ const CHECK = "npx preflightrig check";
 const TIDY = "https://github.com/preflightrig/create/blob/main/docs/tidy.md";
 
 const HELP = `create-preflightrig v${VERSION}
-In a new Next.js project: the good practices for working with agents, already in
+In a new Next.js or Astro project: the good practices for working with agents, already in
 place. Tests, one check behind "npm run guard", hooks, a reviewer and a workflow.
 In any other repository without agent instructions: a short AGENTS.md, with
 commands that really exist, and a template for specs.
@@ -20,7 +20,7 @@ Usage, in the root of the repository:
   npm create preflightrig -- --yes   Write without asking
   npm create preflightrig -- --help
 
-It never overwrites a file. In Next.js it adds scripts to package.json and a
+It never overwrites a file. In those projects it adds scripts to package.json and a
 section to AGENTS.md, and it says so first. It runs and installs nothing: it
 prints the command. Without a terminal and without --yes it only shows the plan.
 Exit codes: 0 done or nothing to do · 1 a file could not be written · 2 usage error.
@@ -56,7 +56,7 @@ async function guards({ done, taken, writes, notes, check, install, command }, k
     out(`It stopped before the end: ${err.code ?? err.message}. "git status" shows what was written.\n`);
     return 1;
   }
-  out(`Written. Now install the tools, and look:\n\n  ${install}\n  ${command}\n\nOne step is only yours. To protect the main branch: on GitHub, Settings > Rules >\nRulesets, require a pull request and ${check}. Without it, all of this can be skipped.\n\nTo undo it: delete the new files, and take out what was added to the files marked "change".\n`);
+  out(`Written. Now install the tools, and look:\n\n  ${install}\n  ${command}\n\n${kit.docs ? `${kit.docs}\n\n` : ""}One step is only yours. To protect the main branch: on GitHub, Settings > Rules >\nRulesets, require a pull request and ${check}. Without it, all of this can be skipped.\n\nTo undo it: delete the new files, and take out what was added to the files marked "change".\n`);
   return 0;
 }
 

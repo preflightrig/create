@@ -1,0 +1,13 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { day } from "../lib/dates";
+
+interface Props {
+  note: CollectionEntry<"notes">;
+}
+
+const { note } = Astro.props;
+---
+
+<a href={`/notes/${note.id}/`}>{note.data.title}</a>
+<time datetime={day(note.data.date)}>{day(note.data.date)}</time>

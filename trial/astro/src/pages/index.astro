@@ -1,0 +1,14 @@
+---
+import { getCollection } from "astro:content";
+import NoteLink from "../components/NoteLink.astro";
+import Page from "../layouts/Page.astro";
+import { newestFirst } from "../lib/dates";
+
+const notes = newestFirst(await getCollection("notes"));
+---
+
+<Page title="Notes">
+  <ul>
+    {notes.map((note) => <li><NoteLink note={note} /></li>)}
+  </ul>
+</Page>
