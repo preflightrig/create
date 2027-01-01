@@ -281,7 +281,7 @@ describe("the hook, in a project where the guards already fail", () => {
   const inProject = (fn) =>
     inRepo({ "package.json": JSON.stringify({ scripts: { "guard:x": "node -e \"console.log('broken');process.exit(1)\"" } }), "node_modules/dependency-cruiser/x": "", ".gitignore": "node_modules\n", "a.txt": "a\n", "mine.txt": "not in git\n" }, ({ root }) => {
       fs.mkdirSync(path.join(root, "scripts"));
-      fs.copyFileSync(new URL("../guards/next/guard.mjs", import.meta.url), path.join(root, "scripts/guard.mjs"));
+      fs.copyFileSync(new URL("../guards/shared/guard.mjs", import.meta.url), path.join(root, "scripts/guard.mjs"));
       const git = (...args) => spawnSync("git", ["-c", "user.name=x", "-c", "user.email=x@example.com", ...args], { cwd: root });
       git("init", "-q");
       git("add", "a.txt", "package.json", ".gitignore", "scripts");

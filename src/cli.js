@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { findInstructions, findSpecs, findCommands, findManager } from "./find.js";
-import { isNext, planGuards, writeGuards } from "./guards.js";
+import { findKit, planGuards, writeGuards } from "./guards.js";
 import { agentsMd, SPEC_TEMPLATE } from "./templates.js";
 
 const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
@@ -37,17 +37,17 @@ function create(root, rel, text) {
   fs.writeFileSync(path.join(root, rel), text, { flag: "wx" });
 }
 
-/** The guards of a Next.js project: one plan and one question. Returns the exit code. */
-async function guards({ done, taken, writes, notes, check, install, command }, { root, out, ask, yes }) {
+/** The guards of a new project: one plan and one question. Returns the exit code. */
+async function guards({ done, taken, writes, notes, check, install, command }, kit, { root, out, ask, yes }) {
   if (done) return out("The guards are already here, so nothing was written.\n"), 0;
   if (taken) {
     out(`Nothing was written, because these are already here or are links:\n${taken.map((f) => `  ${f}\n`).join("")}Move them away, or add the guards by hand.\n`);
     return 1;
   }
-  out("The good practices, already in place in this Next.js project:\n\n");
+  out(`The good practices, already in place in this ${kit.name} project:\n\n`);
   for (const { rel, why, was } of writes) out(`  ${was === null ? "new   " : "change"} ${rel.padEnd(29)} ${why}\n`);
   for (const note of notes) out(`\nNote: ${note}\n`);
-  out("\nThey do not see who may do what, data that nobody validates, or a key in the code.\nThey are made for new projects: one with history will have many things to correct.\n\n");
+  out(`\nThey do not see ${kit.blind}.\nThey are made for new projects: one with history will have many things to correct.\n\n`);
   if (!yes && !ask) return out("Nothing was written: there is no terminal to ask in. To write these files, add -- --yes\n"), 0;
   if (!yes && !/^y(es)?$/i.test((await ask("Write them? [y/N] ")).trim())) return out("Nothing was written.\n"), 0;
   try {
@@ -72,10 +72,11 @@ export async function run(args, { cwd: root, out, ask }) {
   const yes = args.includes("--yes") || args.includes("-y");
   if (args.some((a) => a !== "--yes" && a !== "-y")) return out(HELP), 2;
 
-  if (isNext(root)) {
-    const plan = planGuards(root, findManager(root, JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8").replace(/^\uFEFF/, ""))));
-    if (!plan.unknown) return guards(plan, { root, out, ask, yes });
-    out(`This is a Next.js project, but ${plan.unknown}. No guard was written.\n`);
+  const kit = findKit(root);
+  if (kit) {
+    const plan = planGuards(root, findManager(root, JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8").replace(/^\uFEFF/, ""))), kit);
+    if (!plan.unknown) return guards(plan, kit, { root, out, ask, yes });
+    out(`This is a ${kit.name} project, but ${plan.unknown}. No guard was written.\n`);
   }
 
   const existing = findInstructions(root);

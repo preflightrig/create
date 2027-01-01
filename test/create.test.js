@@ -159,7 +159,7 @@ describe("never harms the repository", () => {
 
   test("no dependencies, network or subprocesses", () => {
     assert.equal(JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).dependencies, undefined);
-    for (const f of ["bin/create-preflightrig.js", ...fs.readdirSync(path.join(ROOT, "src")).map((n) => `src/${n}`)]) {
+    for (const f of ["bin/create-preflightrig.js", ...fs.readdirSync(path.join(ROOT, "src"), { recursive: true }).filter((n) => n.endsWith(".js")).map((n) => `src/${n}`)]) {
       const text = fs.readFileSync(path.join(ROOT, f), "utf8");
       assert.doesNotMatch(text, /child_process|worker_threads|node:(http|https|http2|net|dns|tls|dgram)\b|\bfetch\(/, f);
     }
