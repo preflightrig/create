@@ -30,7 +30,7 @@ For each one: is it right, is it too strict, or would you turn it off on the fir
 9. A comment in the code cannot turn a rule off.
 10. A comma is not turned into a dot to read a number in a file that never says what a dot already there means (`1.500`).
 
-They live in [`guards/next/`](../guards/next).
+They live in [`guards/next/`](../guards/next), and the program that runs them in [`guards/shared/`](../guards/shared).
 
 ## 3. Three questions (10 minutes)
 

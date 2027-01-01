@@ -16,7 +16,7 @@ Never paste private code or keys. Write a small example instead.
 
 1. Work on a branch. Node 22 or later, and no packages to install: `npm test`.
 2. Add the case to `trial/cases.json` first, and see it fail. `expect` is `"OK"` for correct code, or the text that `npm run guard` must print. How to run it is in [trial/README.md](trial/README.md).
-3. Change the guard in `guards/next/` with the smallest change that makes the case right.
+3. Change the guard in `guards/next/`, or in `guards/shared/` if every framework receives it, with the smallest change that makes the case right.
 4. Run every case, not only yours. One rule that stops a mistake and two that are correct is a worse kit.
 5. Open a pull request that says what happened in the real project.
 
@@ -29,7 +29,7 @@ GitHub runs the tests and every case. A person reads and merges each change, bec
 - A new tool, when one that is here can do it.
 - Weakening a case so that a guard passes.
 
-**Another framework** is a folder in `guards/`, its own trial and a person who uses that framework. Open an issue before you write it.
+**Another framework** is a file in `src/kits/`, a folder in `guards/`, its own trial and a person who uses that framework. Open an issue before you write it.
 
 ## If you are an agent
 
