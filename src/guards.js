@@ -17,6 +17,7 @@ import { OLD_DECISIONS, SPEC_TEMPLATE } from "./templates.js";
  * scripts, packages, testPackages: what package.json gets, and the versions that were tried together
  * adapt: words of the shared files that change, as { name: [[from, to]] }
  * lines(build): its own lines in the section for agents, as { tests, rules }
+ * docs: what to print about the documentation for agents, if there is one
  * blind: what its guards do not see
  */
 const KITS = [next, astro];

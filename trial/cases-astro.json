@@ -560,5 +560,55 @@
   "files": {
    "node_modules/@iconify-json/other/package.json": "{ \"name\": \"@iconify-json/other\", \"version\": \"1.0.0\" }\n"
   }
+ },
+ "OK: data for the browser, written as JSON": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><script type=\"speculationrules\" is:inline>\n  {\"prefetch\":[{\"where\":{\"href_matches\":\"/*\"},\"eagerness\":\"moderate\"}]}\n</script>\n<script type=\"application/ld+json\" is:inline>\n  {\"@context\":\"https://schema.org\",\"@type\":\"WebSite\"}\n</script><p>x</p></Page>\n"
+  }
+ },
+ "code: a wrong script in a page": {
+  "expect": "Parsing error",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><script type=\"module\">\n  const = 1;\n</script><p>x</p></Page>\n"
+  }
+ },
+ "OK: a module that an integration makes": {
+  "expect": "OK",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nconst words = { name: \"words\", resolveId: (id) => (id === \"words:config\" ? id : undefined), load: (id) => (id === \"words:config\" ? \"export const word = 1;\" : undefined) };\n\nexport default defineConfig({ site: \"https://example.com\", vite: { plugins: [words] } });\n",
+   "src/words.d.ts": "declare module \"words:config\" {\n  export const word: number;\n}\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { word } from \"words:config\";\n---\n\n<Page title=\"X\"><p>{word}</p></Page>\n"
+  }
+ },
+ "OK: functions of the host, and what they answer": {
+  "expect": "OK",
+  "files": {
+   "functions/api/hello.js": "export const onRequest = () => new Response(\"x\");\n",
+   "functions/media/[[path]].js": "export const onRequest = () => new Response(\"x\");\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/api/hello\">x</a><img src=\"/media/a.webp\" alt=\"\" /></Page>\n"
+  }
+ },
+ "link: a page that no function answers": {
+  "expect": "/other/a.webp",
+  "files": {
+   "functions/media/[[path]].js": "export const onRequest = () => new Response(\"x\");\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><img src=\"/other/a.webp\" alt=\"\" /></Page>\n"
+  }
+ },
+ "OK: the type of what a page answers": {
+  "expect": "OK",
+  "files": {
+   "src/pages/y.json.ts": "export type Entry = { name: string };\n\nexport const GET = () => Response.json([{ name: \"y\" } satisfies Entry]);\n",
+   "src/lib/name.ts": "import type { Entry } from \"../pages/y.json\";\n\nexport const nameOf = (entry: Entry) => entry.name;\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { nameOf } from \"../lib/name\";\n---\n\n<Page title=\"X\"><p>{nameOf({ name: \"x\" })}</p></Page>\n"
+  }
+ },
+ "OK: a program of public/ that a page links": {
+  "expect": "OK",
+  "files": {
+   "public/extra.js": "console.log(1);\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><script is:inline src=\"/extra.js\"></script><p>x</p></Page>\n"
+  }
  }
 }

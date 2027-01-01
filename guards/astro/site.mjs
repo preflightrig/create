@@ -141,7 +141,10 @@ function links(files, text, base) {
   const there = new Set(files);
   // The hosts read this file: what it sends to another place is not broken.
   const moved = there.has("_redirects") ? text("_redirects").split("\n").map((line) => line.trim().split(/\s+/)[0]).filter((from) => from.startsWith("/")) : [];
-  const isMoved = (address) => moved.some((from) => new RegExp(`^${from.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*").replace(/:\w+/g, "[^/]+")}/?$`).test(address));
+  // The functions of Cloudflare Pages answer at the address of their file: functions/media/[[path]].js
+  const answered = (existsSync("functions") ? filesIn("functions") : []).filter((f) => /\.[cm]?[jt]s$/.test(f) && !f.endsWith("_middleware.js") && !f.endsWith("_middleware.ts"))
+    .map((f) => new RegExp(`^/${f.replace(/(\/?index)?\.\w+$/, "").split("/").map((part) => (/^\[\[/.test(part) ? ".*" : /^\[/.test(part) ? "[^/]+" : part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))).join("/")}/?$`));
+  const isMoved = (address) => answered.some((a) => a.test(address)) || moved.some((from) => new RegExp(`^${from.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*").replace(/:\w+/g, "[^/]+")}/?$`).test(address));
   const prefix = `/${base.replace(/^\/|\/$/g, "")}`.replace(/\/$/, "");
   const exists = (address) => {
     if (address !== prefix && !address.startsWith(`${prefix}/`)) return false;

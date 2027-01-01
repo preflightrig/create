@@ -36,5 +36,6 @@ export default {
     tests: "- Tests are files that end in `.test.ts`. They go next to the code, but never in `src/pages/`: Astro makes a page of each file there.",
     rules: "- The guards build the site, and do not see how it looks. Open the page that you changed before you say that it is done.",
   }),
+  docs: "If you want your agent to ask the documentation of Astro, its makers have a server for that:\n  https://mcp.docs.astro.build/mcp\nIt is on the network, so adding it is your choice.",
   blind: "how a page looks, who may do what, or a key that is written in the code",
 };

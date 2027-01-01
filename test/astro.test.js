@@ -49,6 +49,12 @@ describe("guards for a new Astro project", () => {
       for (const [from] of pairs) assert.ok(fs.readFileSync(new URL(`../guards/${name}`, import.meta.url), "utf8").includes(from), `${name}: ${from}`);
   });
 
+  test("it says where the documentation for agents is, and adds nothing", async () => {
+    const { out, read } = await create(STARTER);
+    assert.match(out, /https:\/\/mcp\.docs\.astro\.build\/mcp/);
+    assert.equal(read(".mcp.json"), null);
+  });
+
   test("TypeScript stays in the version that astro check understands", async () => assert.match((await create(STARTER)).out, /npm install -D --save-exact .*typescript@6\./));
 
   test("without src/pages it says that it does not know the project, and writes no guard", async () => {
