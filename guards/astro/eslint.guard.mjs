@@ -15,7 +15,7 @@ const noPages = {
     const look = ({ source }) => {
       if (typeof source?.value !== "string") return;
       const from = source.value;
-      const to = from.startsWith(".") ? path.resolve(path.dirname(context.physicalFilename), from) : path.join(import.meta.dirname, from.replace(/^(@|~|\/src)\//, "src/"));
+      const to = from.startsWith(".") ? path.resolve(path.dirname(context.physicalFilename), from) : path.join(import.meta.dirname, from.replace(/^(@|~|\/src)\//, "src/").replace(/^[@~#]pages\//, "src/pages/"));
       if (to.startsWith(PAGES)) context.report({ node: source, messageId: "pages" });
     };
     return { ImportDeclaration: look, ExportNamedDeclaration: look, ExportAllDeclaration: look, ImportExpression: look };

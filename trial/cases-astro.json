@@ -399,5 +399,81 @@
    "src/components/Menu.astro": "<button class=\"menu\">x</button>\n\n<script>\n  import { day } from \"../lib/dates\";\n  const button = document.querySelector<HTMLButtonElement>(\".menu\");\n  button?.addEventListener(\"click\", () => console.log(day(new Date())));\n</script>\n\n<style>\n  .menu { color: red; }\n</style>\n",
    "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport Menu from \"../components/Menu.astro\";\n---\n\n<Page title=\"X\"><Menu /></Page>\n"
   }
+ },
+ "secret: another name for env": {
+  "expect": "DB_PASSWORD is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst env = import.meta.env;\nconst k = env.DB_PASSWORD;\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: with a type": {
+  "expect": "DB_PASSWORD is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst k = (import.meta.env as Record<string, string>).DB_PASSWORD;\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: with a question mark": {
+  "expect": "DB_PASSWORD is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst k = import.meta.env?.DB_PASSWORD;\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: by a name in a constant": {
+  "expect": "DB_PASSWORD is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst name = \"DB_PASSWORD\";\nconst k = import.meta.env[name];\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: env of node:process": {
+  "expect": "DB_PASSWORD is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { env } from \"node:process\";\nconst k = env.DB_PASSWORD;\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: a token of GitHub": {
+  "expect": "GITHUB_TOKEN is in",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst k = import.meta.env.GITHUB_TOKEN;\n---\n\n<Page title=\"X\"><p data-k={k}>x</p></Page>\n"
+  }
+ },
+ "secret: next to a variable that asks for a shape": {
+  "expect": "API_KEY is in",
+  "files": {
+   "astro.config.mjs": "import { defineConfig, envField } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", env: { schema: { PAY_KEY: envField.string({ context: \"server\", access: \"secret\", startsWith: \"sk_\", optional: true }) } } });\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { PAY_KEY } from \"astro:env/server\";\nconst k = import.meta.env.API_KEY;\n---\n\n<Page title=\"X\"><p data-k={k}>{PAY_KEY ? 1 : 2}</p></Page>\n"
+  }
+ },
+ "address: a file of public over a page": {
+  "expect": "Two files make the same page",
+  "files": {
+   "public/about/index.html": "<p>x</p>\n"
+  }
+ },
+ "address: a redirect over a page": {
+  "expect": "Two files make the same page",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", redirects: { \"/about\": \"/\" } });\n"
+  }
+ },
+ "import: a component takes from a page, by an alias": {
+  "expect": "does not know pages",
+  "files": {
+   "tsconfig.json": "{\n  \"extends\": \"astro/tsconfigs/strict\",\n  \"include\": [\".astro/types.d.ts\", \"**/*\"],\n  \"exclude\": [\"dist\"],\n  \"compilerOptions\": { \"paths\": { \"@pages/*\": [\"./src/pages/*\"] } }\n}\n",
+   "src/pages/_price.ts": "export const price = 1;\n",
+   "src/components/X.astro": "---\nimport { price } from \"@pages/_price\";\n---\n\n<p>{price}</p>\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport X from \"../components/X.astro\";\n---\n\n<Page title=\"X\"><X /></Page>\n"
+  }
+ },
+ "OK: the address of the site comes from a variable": {
+  "expect": "OK",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: process.env.SITE_URL ?? \"https://example.com\", base: process.env.BASE_PATH ?? \"/\" });\n"
+  }
+ },
+ "OK: a fact that the host gives": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst at = import.meta.env.CF_PAGES_COMMIT_SHA ?? \"local\";\nconst MAX_ITEMS = 3;\n---\n\n<Page title=\"X\"><p>{at}{MAX_ITEMS}</p></Page>\n"
+  }
  }
 }
