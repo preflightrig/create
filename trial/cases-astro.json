@@ -109,5 +109,134 @@
   "files": {
    "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><button id=\"b\">x</button><script>document.querySelector(\"#b\")?.addEventListener(\"click\", () => alert(\"x\"));</script></Page>\n"
   }
+ },
+ "link: a page that is not there": {
+  "expect": "are not there",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/gone/\">x</a></Page>\n"
+  }
+ },
+ "link: an image that is not there": {
+  "expect": "are not there",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><img src=\"/gone.png\" alt=\"x\" /></Page>\n"
+  }
+ },
+ "link: in a note": {
+  "expect": "/notes/gone/",
+  "files": {
+   "src/content/notes/third.md": "---\ntitle: T\ndate: 2026-12-21\n---\n\n[x](/notes/gone/)\n"
+  }
+ },
+ "link: with other capital letters": {
+  "expect": "are not there",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/About/\">x</a></Page>\n"
+  }
+ },
+ "link: relative": {
+  "expect": "are not there",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"../gone\">x</a></Page>\n"
+  }
+ },
+ "link: without the base of the site": {
+  "expect": "/about/",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", base: \"/docs\" });\n"
+  }
+ },
+ "link: one image of a set": {
+  "expect": "are not there",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><img src=\"/favicon.svg\" srcset=\"/favicon.svg 1x, /gone.svg 2x\" alt=\"x\" /></Page>\n"
+  }
+ },
+ "secret: written in a page": {
+  "expect": "DB_PASSWORD is in x/index.html",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst key = import.meta.env.DB_PASSWORD;\n---\n\n<Page title=\"X\"><p data-k={key}>x</p></Page>\n"
+  }
+ },
+ "secret: through a file of lib": {
+  "expect": "API_KEY is in",
+  "files": {
+   "src/lib/key.ts": "const { API_KEY } = import.meta.env;\nexport const url = `https://example.com/?k=${API_KEY}`;\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { url } from \"../lib/key\";\n---\n\n<Page title=\"X\"><a href={url}>x</a></Page>\n"
+  }
+ },
+ "secret: in an address that answers data": {
+  "expect": "TOKEN is in x.json",
+  "files": {
+   "src/pages/x.json.ts": "export const GET = () => Response.json({ t: process.env.TOKEN ?? \"\" });\n"
+  }
+ },
+ "secret: declared in astro:env": {
+  "expect": "STRIPE_KEY is in",
+  "files": {
+   "astro.config.mjs": "import { defineConfig, envField } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", env: { schema: { STRIPE_KEY: envField.string({ context: \"server\", access: \"secret\", optional: true }) } } });\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { STRIPE_KEY } from \"astro:env/server\";\n---\n\n<Page title=\"X\"><p>{STRIPE_KEY}</p></Page>\n"
+  }
+ },
+ "OK: a secret that is only used": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst logged = import.meta.env.DB_PASSWORD ? \"yes\" : \"no\";\n---\n\n<Page title=\"X\"><p>{logged}</p></Page>\n"
+  }
+ },
+ "OK: a public variable": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst id = import.meta.env.PUBLIC_ID;\n---\n\n<Page title=\"X\"><p>{id}{import.meta.env.MODE}{import.meta.env.BASE_URL}</p></Page>\n"
+  }
+ },
+ "OK: links with a base": {
+  "expect": "OK",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", base: \"/docs\" });\n",
+   "src/layouts/Page.astro": "---\ninterface Props {\n  title: string;\n}\n\nconst { title } = Astro.props;\nconst base = import.meta.env.BASE_URL.replace(/\\/$/, \"\");\n---\n\n<html lang=\"en\"><head><link rel=\"icon\" href={`${base}/favicon.svg`} /><title>{title}</title><style>p { color: red }</style></head><body><a href={`${base}/`}>h</a><a href={base}>h</a></body></html>\n",
+   "src/components/NoteLink.astro": "---\nimport type { CollectionEntry } from \"astro:content\";\nimport { day } from \"../lib/dates\";\n\ninterface Props {\n  note: CollectionEntry<\"notes\">;\n}\n\nconst { note } = Astro.props;\n---\n\n<a href={`/docs/notes/${note.id}/`}>{day(note.data.date)}</a>\n"
+  }
+ },
+ "OK: pages as files, without a slash": {
+  "expect": "OK",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", trailingSlash: \"never\", build: { format: \"file\" } });\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/about\">x</a><a href=\"/notes/first\">x</a><a href=\"about\">x</a><a href=\"./notes/first\">x</a></Page>\n"
+  }
+ },
+ "OK: links to other places": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"https://example.org/gone\">x</a><a href=\"mailto:a@example.com\">x</a><a href=\"tel:+1\">x</a><a href=\"//example.org/x\">x</a><a href=\"#top\">x</a><a href=\"/about/?a=1&b=2#x\">x</a></Page>\n"
+  }
+ },
+ "OK: a link that the host sends to another place": {
+  "expect": "OK",
+  "files": {
+   "public/_redirects": "/old/* /about/ 301\n/gone /about/\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/old/a/\">x</a><a href=\"/gone/\">x</a></Page>\n"
+  }
+ },
+ "OK: a redirect of the configuration": {
+  "expect": "OK",
+  "files": {
+   "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ site: \"https://example.com\", redirects: { \"/old\": \"/about/\" } });\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><a href=\"/old/\">x</a></Page>\n"
+  }
+ },
+ "OK: code that talks about links": {
+  "expect": "OK",
+  "files": {
+   "src/content/notes/third.md": "---\ntitle: T\ndate: 2026-12-21\n---\n\nWrite `<a href=\"/gone/\">`.\n\n```html\n<img src=\"/gone.png\">\n```\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><script is:inline>const a = '<a href=\"/gone/\">x</a>'; console.log(a);</script></Page>\n"
+  }
+ },
+ "OK: a name with spaces and accents": {
+  "expect": "OK",
+  "files": {
+   "public/una imágen.svg": "<svg/>\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><img src=\"/una%20im%C3%A1gen.svg\" alt=\"x\" /><img src=\"/una imágen.svg\" alt=\"x\" /></Page>\n"
+  }
  }
 }
