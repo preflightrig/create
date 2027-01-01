@@ -1,6 +1,6 @@
 {
   "name": "create-preflightrig",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Starts a Next.js project for AI coding agents with the good practices already in place: tests, one check, hooks for Claude Code, a reviewer and a workflow. Elsewhere, a short AGENTS.md that is true.",
   "type": "module",
   "bin": {

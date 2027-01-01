@@ -29,7 +29,7 @@ const permissions = (manager) => ({ allow: [`Bash(${manager} run guard)`, `Bash(
 const hook = (flag) => [{ hooks: [{ type: "command", command: `node "$CLAUDE_PROJECT_DIR/scripts/guard.mjs" ${flag}`, timeout: 120 }] }];
 const settings = (manager) => ({ permissions: permissions(manager), hooks: { SessionStart: hook("--start"), Stop: hook("--hook") } });
 // The versions the guards were tried with.
-const PACKAGES = "dependency-cruiser@18.9.1 knip@6.58.0 jscpd@5.4.4 preflightrig@0.4.0 server-only@0.0.1";
+const PACKAGES = "dependency-cruiser@18.9.1 knip@6.58.0 jscpd@5.4.4 preflightrig@0.5.1 server-only@0.0.1";
 // create-next-app asks for the types of Node 20, and Vitest does not install next to them.
 const TEST_PACKAGES = "@types/node@22.20.8 vitest@5.1.2 @vitejs/plugin-react@6.4.0 jsdom@31.3.0 @testing-library/react@16.3.3 @testing-library/dom@10.4.2";
 const OWN_TESTS = ["ts", "mts", "js", "mjs"].flatMap((ext) => [`vitest.config.${ext}`, `jest.config.${ext}`]);
