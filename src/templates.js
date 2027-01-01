@@ -1,5 +1,12 @@
 // The files offered. Short on purpose: an agent reads them in every session.
 
+// Tried with an invented project: docs/tidy.md. The name has no code marks, because
+// the file is not there until the first decision changes, and no check must look for it.
+export const OLD_DECISIONS = [
+  "- When a decision changes, correct its line here. Keep what still holds of it, and move the rest to OLD-DECISIONS.md, with the date, what replaces it and why. Never leave both. Say in one sentence what you changed.",
+  "- Before you propose something, look for it in OLD-DECISIONS.md: it may have been left out for a reason.",
+];
+
 export function agentsMd({ commands, specs }) {
   const out = ["# Agent instructions", ""];
   if (commands.length > 0) {
@@ -17,6 +24,7 @@ export function agentsMd({ commands, specs }) {
     "- Work on a branch, never directly on the main one.",
     "- Do not invent files, commands or requirements. If something is missing, ask.",
     "- If your change makes a line in this file false, fix the line in the same change.",
+    ...OLD_DECISIONS,
     "",
   );
   return out.join("\n");

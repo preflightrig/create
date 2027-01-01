@@ -7,6 +7,7 @@ import { agentsMd, SPEC_TEMPLATE } from "./templates.js";
 
 const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const CHECK = "npx preflightrig check";
+const TIDY = "https://github.com/preflightrig/create/blob/main/docs/tidy.md";
 
 const HELP = `create-preflightrig v${VERSION}
 In a new Next.js project: the good practices for working with agents, already in
@@ -79,7 +80,7 @@ export async function run(args, { cwd: root, out, ask }) {
 
   const existing = findInstructions(root);
   if (existing) {
-    out(`There are already agent instructions here (${existing}), so nothing was written.\nTo see whether they are true: ${CHECK}\n`);
+    out(`There are already agent instructions here (${existing}), so nothing was written.\nTo see whether they are true: ${CHECK}\nIf old decisions pile up in them: ${TIDY}\n`);
     return 0;
   }
 
