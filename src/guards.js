@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { findSpecs } from "./find.js";
-import { SPEC_TEMPLATE } from "./templates.js";
+import { OLD_DECISIONS, SPEC_TEMPLATE } from "./templates.js";
 
 const FROM = new URL("../guards/next/", import.meta.url);
 /** Where each file goes. If one of these is already there, nothing is written. */
@@ -54,6 +54,7 @@ const section = (manager, spec) => `${MARK}
 - For a change in behaviour: agree on what is wanted first${spec ? `, with a copy of \`${spec}\`` : " (see \`specs/\`)"}. Then a test that fails, then the code.
 - Before you say that it is done, ask the \`reviewer\` agent to compare the change with what was asked.
 - Decide each rule of the business in one place, and call it from the others.
+${OLD_DECISIONS.join("\n")}
 - Work on a branch, never on the main one.
 - The guards do not see who may do what. Check the user in every server action.
 `;

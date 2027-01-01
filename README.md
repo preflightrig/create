@@ -37,6 +37,12 @@ With npm and pnpm it also writes the workflow for GitHub. With yarn and bun it h
 
 If it has no instructions for agents, it offers a short `AGENTS.md` with the test, lint, type check and build commands that really exist, and `specs/TEMPLATE.md`, a template for agreeing on a change before writing it.
 
+## When a decision changes
+
+In both cases `AGENTS.md` says that the old decision leaves the file, and where it goes. It is advice: nothing stops an agent that forgets it.
+
+If your instructions already have months of decisions that replace others, two lines are not enough: [tidy them once](docs/tidy.md). It works for any project, with code or without it.
+
 ## What it will not do
 
 - Overwrite a file. In Next.js it adds scripts to `package.json` and a section to `AGENTS.md`, and says so first.

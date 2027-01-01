@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { run } from "../src/cli.js";
+import { OLD_DECISIONS } from "../src/templates.js";
 
 const NEXT = {
   "package.json": `${JSON.stringify({ name: "x", scripts: { dev: "next dev", build: "next build" }, dependencies: { next: "16.5.3" }, devDependencies: { eslint: "^10" } }, null, 2)}\n`,
@@ -264,6 +265,12 @@ describe("guards for a new Next.js project", () => {
 
   test("says that the build is not in the guard", () =>
     inRepo(NEXT, async ({ create }) => assert.match((await create(["--yes"])).files["AGENTS.md"], /`npm run build`/)));
+
+  test("says that an old decision leaves, in the words of the other template", () =>
+    inRepo(NEXT, async ({ create }) => {
+      const agents = (await create(["--yes"])).files["AGENTS.md"];
+      for (const line of OLD_DECISIONS) assert.ok(agents.includes(line), line);
+    }));
 
   test("the section for agents stays short", () =>
     inRepo({ ...NEXT, "AGENTS.md": null }, async ({ create }) => assert.ok((await create(["--yes"])).files["AGENTS.md"].split("\n").length <= 25)));

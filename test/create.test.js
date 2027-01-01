@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { run } from "../src/cli.js";
+import { OLD_DECISIONS } from "../src/templates.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -75,6 +76,32 @@ describe("what it finds", () => {
       assert.match(template, /## Success criteria/);
       assert.match(out, /No test command/);
     }));
+});
+
+describe("when a decision changes", () => {
+  test("the instructions say that the old one leaves, without naming a file that is not there", () =>
+    repo(pkg({ test: "vitest" }), async (root) => {
+      const { agents } = await create(root, ["--yes"]);
+      assert.match(agents, /correct its line here/);
+      assert.match(agents, /OLD-DECISIONS\.md/);
+      assert.doesNotMatch(agents, /`OLD-DECISIONS\.md`/, "in code marks it would be a path that does not exist");
+      assert.equal(fs.existsSync(path.join(root, "OLD-DECISIONS.md")), false);
+    }));
+
+  test("where there are instructions already, it says how to tidy them, and writes nothing", () =>
+    repo({ "CLAUDE.md": "mine" }, async (root) => {
+      const { out } = await create(root, ["--yes"]);
+      assert.match(out, /blob\/main\/docs\/tidy\.md/);
+      assert.deepEqual(fs.readdirSync(root), ["CLAUDE.md"]);
+    }));
+
+  test("the page has the same rule as the files, in both languages", () => {
+    const page = fs.readFileSync(path.join(ROOT, "docs/tidy.md"), "utf8");
+    for (const line of OLD_DECISIONS) assert.ok(page.includes(line), line);
+    assert.match(page, /OLD-DECISIONS\.md/);
+    assert.match(page, /DECISIONES-ANTERIORES\.md/);
+    assert.match(page, /\.gitignore/);
+  });
 });
 
 describe("consent", () => {
