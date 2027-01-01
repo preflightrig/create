@@ -279,7 +279,7 @@ describe("guards for a new Next.js project", () => {
 // Found in a real session: asked for 2 + 2, the agent deleted a file of the user to make the guards pass.
 describe("the hook, in a project where the guards already fail", () => {
   const inProject = (fn) =>
-    inRepo({ "package.json": JSON.stringify({ scripts: { "guard:x": "node -e \"console.log('broken');process.exit(1)\"" } }), "node_modules/dependency-cruiser/x": "", ".gitignore": "node_modules\n", "a.txt": "a\n", "mine.txt": "not in git\n" }, ({ root }) => {
+    inRepo({ "package.json": JSON.stringify({ scripts: { "guard:x": "node -e \"console.log('broken');process.exit(1)\"" } }), "node_modules/preflightrig/x": "", ".gitignore": "node_modules\n", "a.txt": "a\n", "mine.txt": "not in git\n" }, ({ root }) => {
       fs.mkdirSync(path.join(root, "scripts"));
       fs.copyFileSync(new URL("../guards/shared/guard.mjs", import.meta.url), path.join(root, "scripts/guard.mjs"));
       const git = (...args) => spawnSync("git", ["-c", "user.name=x", "-c", "user.email=x@example.com", ...args], { cwd: root });
@@ -342,7 +342,7 @@ describe("the hook, in a project where the guards already fail", () => {
   test("an agent that works in a worktree is checked there", () =>
     inProject(({ root, git, guard }) => {
       const cwd = worktree({ root, git });
-      fs.mkdirSync(path.join(cwd, "node_modules/dependency-cruiser"), { recursive: true });
+      fs.mkdirSync(path.join(cwd, "node_modules/preflightrig"), { recursive: true });
       fs.writeFileSync(path.join(cwd, "package.json"), JSON.stringify({ scripts: { "guard:x": "node -e \"console.log('from the worktree');process.exit(1)\"" } }));
       guard("--start");
       const { status, stderr } = hook(root, { session_id: "w", cwd });

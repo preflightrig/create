@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { findSpecs } from "./find.js";
+import astro from "./kits/astro.js";
 import next from "./kits/next.js";
 import { OLD_DECISIONS, SPEC_TEMPLATE } from "./templates.js";
 
@@ -13,10 +14,11 @@ import { OLD_DECISIONS, SPEC_TEMPLATE } from "./templates.js";
  * unknown(has): why the guards do not fit this project, or nothing
  * files, vitest: [where it goes, the name in guards/, why]. If one is already there, nothing is written
  * scripts, packages, testPackages: what package.json gets, and the versions that were tried together
+ * adapt: words of the shared files that change, as { name: [[from, to]] }
  * lines(build): its own lines in the section for agents, as { tests, rules }
  * blind: what its guards do not see
  */
-const KITS = [next];
+const KITS = [next, astro];
 /** Where the files of the kits are. */
 const FROM = new URL("../guards/", import.meta.url);
 const RUNNER = ["scripts/guard.mjs", "shared/guard.mjs", "runs them all"];
@@ -112,7 +114,10 @@ export function planGuards(root, manager, kit) {
   if (taken.length > 0) return { taken: [...new Set(taken)] };
 
   const notes = [];
-  const source = ([rel, name, why]) => ({ rel, why, was: null, text: fs.readFileSync(new URL(name, FROM), "utf8").replaceAll("\r\n", "\n") });
+  const source = ([rel, name, why]) => {
+    const text = fs.readFileSync(new URL(name, FROM), "utf8").replaceAll("\r\n", "\n");
+    return { rel, why, was: null, text: (kit.adapt?.[name] ?? []).reduce((all, [from, to]) => all.replace(from, to), text) };
+  };
   const writes = files.map(source);
   for (const extra of EXTRAS) if (!lstat(root, extra[0])) writes.push(source(extra));
   const template = "specs/TEMPLATE.md";

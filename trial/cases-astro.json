@@ -1,0 +1,113 @@
+{
+ "types: a wrong type in a page": {
+  "expect": "guard:types failed",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst n: number = \"a\";\n---\n\n<Page title=\"X\"><p>{n}</p></Page>\n"
+  }
+ },
+ "types: a component without what it needs": {
+  "expect": "guard:types failed",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page><p>x</p></Page>\n"
+  }
+ },
+ "types: a wrong type in a .ts file": {
+  "expect": "guard:types failed",
+  "files": {
+   "src/lib/x.ts": "export const n: number = \"a\";\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { n } from \"../lib/x\";\n---\n\n<Page title=\"X\"><p>{n}</p></Page>\n"
+  }
+ },
+ "types: a name of Astro that is gone": {
+  "expect": "guard:types",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst all = await Astro.glob(\"../content/notes/*.md\");\n---\n\n<Page title=\"X\"><p>{all.length}</p></Page>\n"
+  }
+ },
+ "content: a note without a date": {
+  "expect": "guard:site",
+  "files": {
+   "src/content/notes/bad.md": "---\ntitle: Bad\n---\n\nx\n"
+  }
+ },
+ "build: an error when a page is made": {
+  "expect": "guard:site failed",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst first: string[] = [];\n---\n\n<Page title=\"X\"><p>{first[0]!.length}</p></Page>\n"
+  }
+ },
+ "address: two files for one page": {
+  "expect": "Two files make the same page",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p>1</p></Page>\n",
+   "src/pages/x/index.astro": "---\nimport Page from \"../../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p>2</p></Page>\n"
+  }
+ },
+ "address: a page and a dynamic route": {
+  "expect": "Two files make the same page",
+  "files": {
+   "src/pages/notes/first.astro": "---\nimport Page from \"../../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p>1</p></Page>\n"
+  }
+ },
+ "tests: one that fails": {
+  "expect": "guard:tests failed",
+  "files": {
+   "src/lib/x.test.ts": "import { expect, test } from \"vitest\";\nimport { day } from \"./dates\";\n\ntest(\"day\", () => expect(day(new Date(0))).toBe(\"x\"));\n"
+  }
+ },
+ "tests: only one runs": {
+  "expect": "guard:tests failed",
+  "files": {
+   "src/lib/x.test.ts": "import { expect, test } from \"vitest\";\nimport { day } from \"./dates\";\n\ntest.only(\"day\", () => expect(day(new Date(0))).toBe(\"1970-01-01\"));\n"
+  }
+ },
+ "instructions: a file that is not there": {
+  "expect": "guard:instructions failed",
+  "files": {
+   "docs/a.md": "x\n",
+   "AGENTS.md": "See `docs/gone.md`.\n"
+  }
+ },
+ "OK: a new page": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p>x</p></Page>\n"
+  }
+ },
+ "OK: a new note": {
+  "expect": "OK",
+  "files": {
+   "src/content/notes/third.md": "---\ntitle: Third\ndate: 2026-12-21\n---\n\nx\n"
+  }
+ },
+ "OK: a page in Markdown": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.md": "---\ntitle: X\n---\n\nx\n"
+  }
+ },
+ "OK: a page that answers with a redirect": {
+  "expect": "OK",
+  "files": {
+   "src/pages/old.astro": "---\nreturn Astro.redirect(\"/about/\");\n---\n"
+  }
+ },
+ "OK: a route with two parts": {
+  "expect": "OK",
+  "files": {
+   "src/pages/[lang]/[page].astro": "---\nimport Page from \"../../layouts/Page.astro\";\n\nexport const getStaticPaths = () => [{ params: { lang: \"es\", page: \"hola\" } }];\n\nconst { page } = Astro.params;\n---\n\n<Page title={page}>x</Page>\n"
+  }
+ },
+ "OK: a test of a component": {
+  "expect": "OK",
+  "files": {
+   "src/components/NoteLink.test.ts": "import { experimental_AstroContainer as AstroContainer } from \"astro/container\";\nimport { expect, test } from \"vitest\";\nimport Page from \"../layouts/Page.astro\";\n\ntest(\"the title is in the page\", async () => {\n  const container = await AstroContainer.create({ astroConfig: { site: \"https://example.com\" } });\n  expect(await container.renderToString(Page, { props: { title: \"Hello\" } })).toContain(\"<h1>Hello</h1>\");\n});\n"
+  }
+ },
+ "OK: a script for the browser": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><button id=\"b\">x</button><script>document.querySelector(\"#b\")?.addEventListener(\"click\", () => alert(\"x\"));</script></Page>\n"
+  }
+ }
+}

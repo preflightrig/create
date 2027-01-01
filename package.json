@@ -12,7 +12,7 @@
     "guards"
   ],
   "scripts": {
-    "test": "node --test"
+    "test": "cd test && node --test"
   },
   "engines": {
     "node": ">=20"
