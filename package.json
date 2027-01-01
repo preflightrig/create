@@ -1,6 +1,6 @@
 {
   "name": "create-preflightrig",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Starts a Next.js or Astro project for AI coding agents with the good practices already in place: tests, one check, hooks for Claude Code, a reviewer and a workflow. Elsewhere, a short AGENTS.md that is true.",
   "type": "module",
   "bin": {
