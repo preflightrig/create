@@ -24,17 +24,17 @@ const noPages = {
 
 const guards = [
   // What a build makes, copies of the project where agents work, and the programs of the guards.
-  { ignores: ["**/dist/**", ".astro/**", ".claude/**", "public/**", "eslint.guard.mjs", "scripts/{guard,site}.mjs"] },
+  { ignores: ["**/dist/**", ".astro/**", ".claude/**", "public/**", "{eslint,knip}.guard.mjs", "scripts/{guard,site}.mjs"] },
   ...project,
   ...astro.configs.base,
+  // A comment in the code cannot turn a rule off: exceptions are written here, where a person sees them.
+  { linterOptions: { noInlineConfig: true } },
   { files: ["**/*.{ts,tsx,mts}"], languageOptions: { parser: ts.parser } },
   {
     files: ["**/*.{astro,js,jsx,mjs,ts,tsx,mts}"],
     // Programs that people run by hand, and the settings of the tools, are not the site.
     ignores: ["*.config.*", "*.guard.mjs", "{scripts,e2e}/**"],
     plugins: { "@typescript-eslint": ts.plugin },
-    // A comment in the code cannot turn a rule off: exceptions are written here, where a person sees them.
-    linterOptions: { noInlineConfig: true },
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/ban-ts-comment": ["error", { "ts-expect-error": "allow-with-description" }],
@@ -46,7 +46,8 @@ const guards = [
     // With eslint-plugin-jsx-a11y-x installed, the plugin for Astro has the rules for accessibility too.
     rules: { "astro/jsx-a11y/alt-text": "error" },
   },
-  { files: ["src/**"], ignores: ["src/pages/**"], plugins: { guard: { rules: { "no-pages": noPages } } }, rules: { "guard/no-pages": "error" } },
+  // A test may ask a page for its answer.
+  { files: ["src/**"], ignores: ["src/pages/**", "**/*.{test,spec}.*"], plugins: { guard: { rules: { "no-pages": noPages } } }, rules: { "guard/no-pages": "error" } },
 ];
 
 export default guards;

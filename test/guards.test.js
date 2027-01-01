@@ -272,6 +272,13 @@ describe("guards for a new Next.js project", () => {
       for (const line of OLD_DECISIONS) assert.ok(agents.includes(line), line);
     }));
 
+  test("names the folder for specs that the project has, and no other", () =>
+    inRepo({ ...NEXT, "docs/adr/0001.md": "# One\n" }, async ({ create }) => {
+      const { files } = await create(["--yes"]);
+      assert.match(files["AGENTS.md"], /\(see `docs\/adr\/`\)/);
+      assert.doesNotMatch(files["AGENTS.md"], /`specs\//);
+    }));
+
   test("the section for agents stays short", () =>
     inRepo({ ...NEXT, "AGENTS.md": null }, async ({ create }) => assert.ok((await create(["--yes"])).files["AGENTS.md"].split("\n").length <= 25)));
 });

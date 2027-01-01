@@ -21,8 +21,13 @@ await Promise.all([1, 2, 3, 4].map(async (n) => {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.cpSync(app, dir, { recursive: true, verbatimSymlinks: true, mode: fs.constants.COPYFILE_FICLONE });
   while (next < cases.length) {
-    const [name, { expect, files }] = cases[next++];
+    const [name, { expect, files, packages }] = cases[next++];
     const before = {};
+    // Packages that the project declares. What they bring is in <files>, under node_modules/.
+    if (packages) {
+      const json = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+      files["package.json"] = JSON.stringify({ ...json, dependencies: { ...json.dependencies, ...packages } });
+    }
     for (const [file, text] of Object.entries(files)) {
       const at = path.join(dir, place(file));
       before[at] = fs.existsSync(at) ? fs.readFileSync(at) : null;

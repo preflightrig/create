@@ -30,7 +30,7 @@ describe("guards for a new Astro project", () => {
     const { code, out, read } = await create(STARTER);
     assert.equal(code, 0);
     assert.match(out, /in this Astro project/);
-    for (const f of ["scripts/guard.mjs", "scripts/site.mjs", "eslint.guard.mjs", "knip.json", ".jscpd.json", "vitest.config.ts", ".claude/settings.json", ".claude/agents/reviewer.md", "specs/TEMPLATE.md"]) assert.ok(read(f), f);
+    for (const f of ["scripts/guard.mjs", "scripts/site.mjs", "eslint.guard.mjs", "knip.guard.mjs", ".jscpd.json", "vitest.config.ts", ".claude/settings.json", ".claude/agents/reviewer.md", "specs/TEMPLATE.md"]) assert.ok(read(f), f);
     assert.ok(read("AGENTS.md").startsWith(STARTER["AGENTS.md"]));
     assert.equal(read("CLAUDE.md"), "@AGENTS.md\n");
     const { scripts } = JSON.parse(read("package.json"));
@@ -59,11 +59,17 @@ describe("guards for a new Astro project", () => {
     assert.equal(read("scripts/guard.mjs"), null);
   });
 
-  test("a cycle fails, and is not only a warning", async () => assert.equal(JSON.parse((await create(STARTER)).read("knip.json")).rules.cycles, "error"));
+  test("a cycle fails, and is not only a warning", async () => assert.match((await create(STARTER)).read("knip.guard.mjs"), /rules: \{ cycles: "error" \}/));
+
+  test("with its own settings for knip, nothing is written", async () => {
+    const { out, read } = await create({ ...STARTER, "knip.json": "{}\n" });
+    assert.match(out, /Nothing was written[^]*knip\.json/);
+    assert.equal(read("scripts/guard.mjs"), null);
+  });
 
   test("every program of the kit is out of the ESLint rules of the project", async () => {
     const { read } = await create(STARTER);
-    assert.match(read("eslint.guard.mjs"), /ignores: \[.*"eslint\.guard\.mjs", "scripts\/\{guard,site\}\.mjs"\]/);
+    assert.match(read("eslint.guard.mjs"), /ignores: \[.*"\{eslint,knip\}\.guard\.mjs", "scripts\/\{guard,site\}\.mjs"\]/);
   });
 
   test("a second script with the same name stops it", async () => {

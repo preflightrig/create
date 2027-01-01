@@ -7,16 +7,18 @@ export default {
   },
   files: [
     ["eslint.guard.mjs", "astro/eslint.guard.mjs", "your ESLint rules, if you have them, and the ones that keep the order"],
-    ["knip.json", "astro/knip.json", "code that nobody uses"],
+    ["knip.guard.mjs", "astro/knip.guard.mjs", "code that nobody uses"],
     [".jscpd.json", "astro/jscpd.json", "code that is copied"],
     ["scripts/site.mjs", "astro/site.mjs", "builds the site apart, and looks at what would be published"],
   ],
+  // With one of these, two lists would say what is used.
+  rivals: ["knip.json", "knip.jsonc", ".knip.json", "knip.js", "knip.ts", "knip.config.js", "knip.config.ts"],
   vitest: ["vitest.config.ts", "astro/vitest.config.ts", "the tests"],
   scripts: {
     "guard:types": "astro check --minimumFailingSeverity error --minimumSeverity error",
     "guard:site": "node scripts/site.mjs",
     "guard:code": "eslint --config eslint.guard.mjs",
-    "guard:unused": "knip --config knip.json --no-config-hints",
+    "guard:unused": "knip --config knip.guard.mjs --no-config-hints",
     "guard:copies": "jscpd . --config .jscpd.json",
     "guard:instructions": "preflightrig check --strict --no-animation",
   },

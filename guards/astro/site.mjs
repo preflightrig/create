@@ -157,7 +157,9 @@ function links(files, text, base) {
     const at = `${prefix}/${page.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "")}`;
     for (const [tag] of html.matchAll(/<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*>/gi)) {
       if (/^<base\b/i.test(tag)) continue;
-      for (const [, name, , double, single, bare] of tag.matchAll(/\s(href|src|poster|srcset)\s*=\s*("([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)) {
+      // Every attribute is read, and not only these: another one can have code inside, with links that are only text.
+      for (const [, name, double, single, bare] of tag.matchAll(/([^\s"'>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) {
+        if (!/^(href|src|poster|srcset)$/i.test(name)) continue;
         const value = plain(double ?? single ?? bare);
         for (const to of name.toLowerCase() === "srcset" ? value.split(/,\s+/).map((part) => part.trim().split(/\s+/)[0]) : [value]) {
           if (to === "" || to.startsWith("#") || to.startsWith("//") || /^[a-z][a-z\d+.-]*:/i.test(to)) continue;

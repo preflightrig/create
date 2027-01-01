@@ -475,5 +475,90 @@
   "files": {
    "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst at = import.meta.env.CF_PAGES_COMMIT_SHA ?? \"local\";\nconst MAX_ITEMS = 3;\n---\n\n<Page title=\"X\"><p>{at}{MAX_ITEMS}</p></Page>\n"
   }
+ },
+ "OK: a font that a style sheet imports": {
+  "expect": "OK",
+  "packages": {
+   "@fontsource/trial": "5.0.0"
+  },
+  "files": {
+   "node_modules/@fontsource/trial/package.json": "{ \"name\": \"@fontsource/trial\", \"version\": \"5.0.0\" }\n",
+   "node_modules/@fontsource/trial/400.css": "body { font-family: serif }\n",
+   "src/styles/fonts.css": "@import \"@fontsource/trial/400.css\";\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport \"../styles/fonts.css\";\n---\n\n<Page title=\"X\"><p>x</p></Page>\n"
+  }
+ },
+ "OK: a font that the style of a page imports": {
+  "expect": "OK",
+  "packages": {
+   "@fontsource/trial": "5.0.0"
+  },
+  "files": {
+   "node_modules/@fontsource/trial/package.json": "{ \"name\": \"@fontsource/trial\", \"version\": \"5.0.0\" }\n",
+   "node_modules/@fontsource/trial/400.css": "body { font-family: serif }\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p>x</p></Page>\n\n<style is:global>\n  @import \"@fontsource/trial/400.css\";\n</style>\n"
+  }
+ },
+ "unused: a font that nobody imports": {
+  "expect": "@fontsource/trial",
+  "packages": {
+   "@fontsource/trial": "5.0.0"
+  },
+  "files": {
+   "node_modules/@fontsource/trial/package.json": "{ \"name\": \"@fontsource/trial\", \"version\": \"5.0.0\" }\n",
+   "node_modules/@fontsource/trial/400.css": "body { font-family: serif }\n"
+  }
+ },
+ "OK: a package of icons, which are used by name": {
+  "expect": "OK",
+  "packages": {
+   "@iconify-json/trial": "1.0.0"
+  },
+  "files": {
+   "node_modules/@iconify-json/trial/package.json": "{ \"name\": \"@iconify-json/trial\", \"version\": \"1.0.0\" }\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><p data-icon=\"trial:home\">x</p></Page>\n"
+  }
+ },
+ "OK: a style sheet of public/ that a page links": {
+  "expect": "OK",
+  "files": {
+   "public/extra.css": "p { margin: 0 }\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\n---\n\n<Page title=\"X\"><link rel=\"stylesheet\" href=\"/extra.css\" /><p>x</p></Page>\n"
+  }
+ },
+ "OK: a test of a page that makes data": {
+  "expect": "OK",
+  "files": {
+   "src/lib/notes.test.ts": "import { expect, test } from \"vitest\";\nimport { GET } from \"../pages/notes.json\";\n\ntest(\"there is an answer\", () => expect(typeof GET).toBe(\"function\"));\n"
+  }
+ },
+ "OK: a comment that turns off a rule that is not here": {
+  "expect": "OK",
+  "files": {
+   "src/lib/x.ts": "// eslint-disable-next-line react-hooks/exhaustive-deps\nexport const two = 2;\n",
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nimport { two } from \"../lib/x\";\n---\n\n<Page title=\"X\"><p>{two}</p></Page>\n",
+   "scripts/tool.config.mjs": "// eslint-disable-next-line @typescript-eslint/no-unsafe-call\nconsole.log(1);\n"
+  }
+ },
+ "OK: code that a page shows, with links in it": {
+  "expect": "OK",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst code = '<link href=\"gone.css\" /><a href=\"/gone/\">x</a>';\n---\n\n<Page title=\"X\"><button data-code={code}>Copy</button><pre>{code}</pre></Page>\n"
+  }
+ },
+ "link: after an attribute with code in it": {
+  "expect": "/gone/",
+  "files": {
+   "src/pages/x.astro": "---\nimport Page from \"../layouts/Page.astro\";\nconst code = '<b title=\"x\">';\n---\n\n<Page title=\"X\"><a data-code={code} href=\"/gone/\">x</a></Page>\n"
+  }
+ },
+ "unused: a package of icons that nobody asks for": {
+  "expect": "@iconify-json/other",
+  "packages": {
+   "@iconify-json/other": "1.0.0"
+  },
+  "files": {
+   "node_modules/@iconify-json/other/package.json": "{ \"name\": \"@iconify-json/other\", \"version\": \"1.0.0\" }\n"
+  }
  }
 }
